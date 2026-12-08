@@ -17,6 +17,7 @@ import io.ktor.util.*
 import kotlin.reflect.KProperty
 import saas.identity.shared.api.AdminClientsApiDelegate
 import saas.identity.shared.api.AdminTenantsApiDelegate
+import saas.identity.shared.api.AdminUsersApiDelegate
 import saas.identity.shared.api.AuthApiDelegate
 import saas.identity.shared.api.ClientMenusApiDelegate
 import saas.identity.shared.api.ClientsApiDelegate
@@ -57,6 +58,7 @@ value class DelegateProvider(val call: RoutingCall) {
         return when (T::class) {
             AdminClientsApiDelegate::class ->  appDelegates?.adminClientsApiDelegate as? T
             AdminTenantsApiDelegate::class ->  appDelegates?.adminTenantsApiDelegate as? T
+            AdminUsersApiDelegate::class ->  appDelegates?.adminUsersApiDelegate as? T
             AuthApiDelegate::class ->  appDelegates?.authApiDelegate as? T
             ClientMenusApiDelegate::class ->  appDelegates?.clientMenusApiDelegate as? T
             ClientsApiDelegate::class ->  appDelegates?.clientsApiDelegate as? T

@@ -5,6 +5,7 @@ info:
 tags:
   - name: auth
   - name: admin-tenants
+  - name: admin-users
   - name: me
   - name: tenant-members
   - name: tenant-roles
@@ -359,6 +360,70 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
         - admin-tenants
+  /api/v1/admin/users:
+    get:
+      operationId: AdminUsers_listSysUsers
+      description: 分页：page 0 基（Spring Data Pageable），首页 page=0；pageSize 每页条数。query 模糊匹配 username/email（contains，大小写不敏感），缺省列全量。
+      parameters:
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+          explode: false
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - total
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SysUser'
+                  page:
+                    type: integer
+                    format: int32
+                    description: 页码，0 基（Spring Data Pageable）：首页 page=0。
+                    example: 0
+                  pageSize:
+                    type: integer
+                    format: int32
+                    description: 每页条数。
+                    example: 20
+                  total:
+                    type: integer
+                    format: int64
+                    example: 0
+        default:
+          description: An unexpected error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - admin-users
   /api/v1/auth/login:
     post:
       operationId: Sessions_login
@@ -1049,41 +1114,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateSysUserRequest'
-  /api/v1/tenants/{tenantId}/members/invitations:
-    post:
-      operationId: TenantMembers_inviteTenantUser
-      parameters:
-        - name: tenantId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: The request has succeeded.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TenantMemberView'
-        default:
-          description: An unexpected error response.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-      tags:
-        - tenant-members
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                email:
-                  type: string
-                mobile:
-                  type: string
   /api/v1/tenants/{tenantId}/members/{userId}:
     get:
       operationId: TenantMembers_getTenantUser
@@ -1544,6 +1574,7 @@ components:
         - clientId
         - redirectUri
         - responseType
+        - scope
         - state
       properties:
         clientId:
@@ -1558,6 +1589,7 @@ components:
             - code
         scope:
           type: string
+          minLength: 1
         state:
           type: string
     CreateOAuthClientRequest:
@@ -1638,7 +1670,6 @@ components:
       type: object
       required:
         - username
-        - password
       properties:
         username:
           type: string
@@ -2125,38 +2156,6 @@ components:
         createdAt:
           type: string
           format: date-time
-    TenantMember:
-      type: object
-      required:
-        - id
-        - tenantId
-        - userId
-        - isOwner
-        - status
-        - createdAt
-        - updatedAt
-      properties:
-        id:
-          type: string
-          format: uuid
-        tenantId:
-          type: string
-          format: uuid
-        userId:
-          type: string
-          format: uuid
-        memberName:
-          type: string
-        isOwner:
-          type: boolean
-        status:
-          $ref: '#/components/schemas/TenantMemberStatus'
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
     TenantMemberStatus:
       type: string
       enum:
@@ -2200,21 +2199,6 @@ components:
         updatedAt:
           type: string
           format: date-time
-    TenantMemberView:
-      type: object
-      required:
-        - member
-        - user
-        - roles
-      properties:
-        member:
-          $ref: '#/components/schemas/TenantMember'
-        user:
-          $ref: '#/components/schemas/SysUser'
-        roles:
-          type: array
-          items:
-            type: string
     TenantMembership:
       type: object
       required:

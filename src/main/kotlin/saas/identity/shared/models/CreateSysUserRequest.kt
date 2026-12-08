@@ -24,7 +24,7 @@ import saas.identity.shared.infrastructure.BadParameterException
 @Serializable
 data class CreateSysUserRequest(
     val username: kotlin.String,
-    val password: kotlin.String,
+    val password: kotlin.String? = null,
     val email: kotlin.String? = null,
     val mobile: kotlin.String? = null
 )
@@ -49,22 +49,22 @@ data class CreateSysUserRequest(
         )
     }
     
-            if ((password).length < 8) {
+            if ((password ?: "").length < 8) {
         throw BadParameterException(
             message = "Property password length should be >= 8",
             parameterName = "password",
             validationType = "minLength",
             expectedValue = 8,
-            actualValue = (password).length
+            actualValue = (password ?: "").length
         )
     }
-    if ((password).length > 256) {
+    if ((password ?: "").length > 256) {
         throw BadParameterException(
             message = "Property password length should be <= 256",
             parameterName = "password",
             validationType = "maxLength",
             expectedValue = 256,
-            actualValue = (password).length
+            actualValue = (password ?: "").length
         )
     }
     

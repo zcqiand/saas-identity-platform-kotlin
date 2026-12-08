@@ -154,7 +154,7 @@ class OauthApiTest {
         authorize(
             null,
             """{"clientId":"no-such","redirectUri":"$redirect",""" +
-                """"responseType":"code","state":"s"}""",
+                """"responseType":"code","state":"s","scope":"read write"}""",
         )
     assertEquals(HttpStatusCode.BadRequest, resp.status)
     assertTrue(resp.body.contains("client_id"))
@@ -168,7 +168,7 @@ class OauthApiTest {
         authorize(
             null,
             """{"clientId":"saas-console","redirectUri":"$redirect",""" +
-                """"responseType":"code","state":"s"}""",
+                """"responseType":"code","state":"s","scope":"read write"}""",
         )
     assertEquals(HttpStatusCode.Unauthorized, resp.status)
   }
@@ -187,7 +187,7 @@ class OauthApiTest {
         authorize(
             claimlessToken(ScratchDb.ALICE),
             """{"clientId":"saas-console","redirectUri":"$redirect",""" +
-                """"responseType":"code","state":"s"}""",
+                """"responseType":"code","state":"s","scope":"read write"}""",
         )
     assertEquals(HttpStatusCode.Unauthorized, resp.status)
     val err = Json.parseToJsonElement(resp.body).jsonObject
@@ -208,7 +208,7 @@ class OauthApiTest {
         authorize(
             aliceToken(),
             """{"clientId":"saas-console","redirectUri":"$redirect?next=%2Fdash",""" +
-                """"responseType":"code","state":"s"}""",
+                """"responseType":"code","state":"s","scope":"read write"}""",
         )
     assertEquals(HttpStatusCode.OK, resp.status)
   }
@@ -221,7 +221,7 @@ class OauthApiTest {
         authorize(
             aliceToken(),
             """{"clientId":"saas-console","redirectUri":"http://localhost:5101/callback/evil",""" +
-                """"responseType":"code","state":"s"}""",
+                """"responseType":"code","state":"s","scope":"read write"}""",
         )
     assertEquals(HttpStatusCode.BadRequest, resp.status)
     assertTrue(resp.body.contains("INVALID_REDIRECT_URI"))
@@ -512,7 +512,7 @@ class OauthApiTest {
         authorize(
             aliceToken(),
             """{"clientId":"saas-console","redirectUri":"$redirect",""" +
-                """"responseType":"code","state":""}""",
+                """"responseType":"code","state":"","scope":"read write"}""",
         )
     assertEquals(
         "",
@@ -522,7 +522,7 @@ class OauthApiTest {
         authorize(
             aliceToken(),
             """{"clientId":"saas-console","redirectUri":"$redirect",""" +
-                """"responseType":"code","state":"a b&c=中"}""",
+                """"responseType":"code","state":"a b&c=中","scope":"read write"}""",
         )
     assertEquals(
         "a b&c=中",

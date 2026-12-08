@@ -19,16 +19,16 @@ import saas.identity.shared.infrastructure.BadParameterException
  * @param clientId 
  * @param redirectUri 
  * @param responseType 
- * @param state 
  * @param scope 
+ * @param state 
  */
 @Serializable
 data class AuthorizeCodeRequest(
     val clientId: kotlin.String,
     val redirectUri: kotlin.String,
     val responseType: AuthorizeCodeRequest.ResponseType,
-    val state: kotlin.String,
-    val scope: kotlin.String? = null
+    val scope: kotlin.String,
+    val state: kotlin.String
 )
 {
     /**
@@ -60,7 +60,16 @@ data class AuthorizeCodeRequest(
     }
     
             
-            
+            if ((scope).length < 1) {
+        throw BadParameterException(
+            message = "Property scope length should be >= 1",
+            parameterName = "scope",
+            validationType = "minLength",
+            expectedValue = 1,
+            actualValue = (scope).length
+        )
+    }
+    
             
         }
 }

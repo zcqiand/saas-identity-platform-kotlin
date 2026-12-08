@@ -21,9 +21,7 @@ import saas.identity.shared.models.ErrorResponse
 import saas.identity.shared.models.SetTenantMemberRolesRequest
 import saas.identity.shared.models.TenantMemberStatus
 import saas.identity.shared.models.TenantMemberUserView
-import saas.identity.shared.models.TenantMemberView
 import saas.identity.shared.models.TenantMembersChangeTenantUserStatusRequest
-import saas.identity.shared.models.TenantMembersInviteTenantUserRequest
 import saas.identity.shared.models.TenantMembersListTenantUsers200Response
 import saas.identity.shared.models.UpdateSysUserRequest
 
@@ -76,15 +74,6 @@ interface TenantMembersApiDelegate {
      * @return TenantMemberUserView
      */
     suspend fun tenantMembersGetTenantUser( tenantId: kotlin.String,  userId: kotlin.String, call:RoutingCall) : TenantMemberUserView = throw APINotImplementedException("API operation tenantMembersGetTenantUser has not been implemented yet.")
-    /**
-     * 
-     * 
-     * @param tenantId 
-     * @param tenantMembersInviteTenantUserRequest 
-     * @param call The Ktor [RoutingCall]
-     * @return TenantMemberView
-     */
-    suspend fun tenantMembersInviteTenantUser( tenantId: kotlin.String,  tenantMembersInviteTenantUserRequest: TenantMembersInviteTenantUserRequest, call:RoutingCall) : TenantMemberView = throw APINotImplementedException("API operation tenantMembersInviteTenantUser has not been implemented yet.")
     /**
      * 
      * 分页：page 0 基（Spring Data Pageable），首页 page&#x3D;0；pageSize 每页条数。

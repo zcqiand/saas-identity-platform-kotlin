@@ -35,9 +35,7 @@ import saas.identity.shared.models.ErrorResponse
 import saas.identity.shared.models.SetTenantMemberRolesRequest
 import saas.identity.shared.models.TenantMemberStatus
 import saas.identity.shared.models.TenantMemberUserView
-import saas.identity.shared.models.TenantMemberView
 import saas.identity.shared.models.TenantMembersChangeTenantUserStatusRequest
-import saas.identity.shared.models.TenantMembersInviteTenantUserRequest
 import saas.identity.shared.models.TenantMembersListTenantUsers200Response
 import saas.identity.shared.models.UpdateSysUserRequest
 
@@ -111,21 +109,6 @@ fun Route.TenantMembersApi() {
         
         val delegate = tenantMembersApiDelegate ?: throw APINotImplementedException("API operation tenantMembersGetTenantUser has not been implemented yet.")
         val result = delegate.tenantMembersGetTenantUser(tenantId, userId, call)
-        call.respond(result)
-        
-        
-    }
-    post<Paths.tenantMembersInviteTenantUser> { tenantMembersInviteTenantUser ->
-        val tenantMembersApiDelegate: TenantMembersApiDelegate? by call.delegates
-        val tenantId = tenantMembersInviteTenantUser.tenantId
-        val tenantMembersInviteTenantUserRequest = call.receive<TenantMembersInviteTenantUserRequest>()
-        
-        
-                 tenantMembersInviteTenantUserRequest.validate()
-            
-        
-        val delegate = tenantMembersApiDelegate ?: throw APINotImplementedException("API operation tenantMembersInviteTenantUser has not been implemented yet.")
-        val result = delegate.tenantMembersInviteTenantUser(tenantId, tenantMembersInviteTenantUserRequest, call)
         call.respond(result)
         
         

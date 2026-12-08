@@ -88,6 +88,14 @@ object Paths {
     @Resource("/api/v1/admin/tenants/{id}") class adminTenantsUpdateTenant(val id: kotlin.String)
 
     /**
+     * 分页：page 0 基（Spring Data Pageable），首页 page&#x3D;0；pageSize 每页条数。query 模糊匹配 username/email（contains，大小写不敏感），缺省列全量。
+     * @param query  (optional)
+     * @param page  (optional)
+     * @param pageSize  (optional)
+     */
+    @Resource("/api/v1/admin/users") class adminUsersListSysUsers(val query: kotlin.String? = null, val page: kotlin.Int? = null, val pageSize: kotlin.Int? = null)
+
+    /**
      * 
      * @param loginRequest  
      */
@@ -257,13 +265,6 @@ object Paths {
      * @param userId  
      */
     @Resource("/api/v1/tenants/{tenantId}/members/{userId}") class tenantMembersGetTenantUser(val tenantId: kotlin.String, val userId: kotlin.String)
-
-    /**
-     * 
-     * @param tenantId  
-     * @param tenantMembersInviteTenantUserRequest  
-     */
-    @Resource("/api/v1/tenants/{tenantId}/members/invitations") class tenantMembersInviteTenantUser(val tenantId: kotlin.String)
 
     /**
      * 分页：page 0 基（Spring Data Pageable），首页 page&#x3D;0；pageSize 每页条数。

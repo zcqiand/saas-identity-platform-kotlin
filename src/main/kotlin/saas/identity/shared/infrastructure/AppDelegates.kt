@@ -14,6 +14,7 @@ package saas.identity.shared.infrastructure
 import io.ktor.util.*
 import saas.identity.shared.api.AdminClientsApiDelegate
 import saas.identity.shared.api.AdminTenantsApiDelegate
+import saas.identity.shared.api.AdminUsersApiDelegate
 import saas.identity.shared.api.AuthApiDelegate
 import saas.identity.shared.api.ClientMenusApiDelegate
 import saas.identity.shared.api.ClientsApiDelegate
@@ -31,6 +32,7 @@ import saas.identity.shared.api.TenantRolesApiDelegate
 data class AppDelegates(
     val adminClientsApiDelegate: AdminClientsApiDelegate? = null,
     val adminTenantsApiDelegate: AdminTenantsApiDelegate? = null,
+    val adminUsersApiDelegate: AdminUsersApiDelegate? = null,
     val authApiDelegate: AuthApiDelegate? = null,
     val clientMenusApiDelegate: ClientMenusApiDelegate? = null,
     val clientsApiDelegate: ClientsApiDelegate? = null,

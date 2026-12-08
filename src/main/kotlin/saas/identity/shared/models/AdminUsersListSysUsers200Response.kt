@@ -11,21 +11,31 @@
 */
 package saas.identity.shared.models
 
+import saas.identity.shared.models.SysUser
 
 import kotlinx.serialization.Serializable
 import saas.identity.shared.infrastructure.BadParameterException
 /**
  * 
- * @param email 
- * @param mobile 
+ * @param items 
+ * @param page 页码，0 基（Spring Data Pageable）：首页 page=0。
+ * @param pageSize 每页条数。
+ * @param total 
  */
 @Serializable
-data class TenantMembersInviteTenantUserRequest(
-    val email: kotlin.String? = null,
-    val mobile: kotlin.String? = null
+data class AdminUsersListSysUsers200Response(
+    val items: kotlin.collections.List<SysUser>,
+    /* 页码，0 基（Spring Data Pageable）：首页 page=0。 */
+    val page: kotlin.Int,
+    /* 每页条数。 */
+    val pageSize: kotlin.Int,
+    val total: kotlin.Long
 )
 {
         fun validate() {
+            items.forEach { it.validate() }
+    
+            
             
             
         }
