@@ -30,6 +30,7 @@ class SessionsLogoutTest {
             "saas-identity-platform",
             "saas-identity-platform-clients",
             3600,
+            TEST_CORS_ORIGINS,
         )
   }
 

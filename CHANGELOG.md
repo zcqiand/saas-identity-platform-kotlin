@@ -4,6 +4,7 @@
 
 历史版本（tag 底账，明细见 git log）：
 
+- `v0.2.3-20261210`（2026-12-10）— feat(cors): **CORS 中间件补装——SPA 直连面（switcher 七栈同步批收口，1.A⑮ ktor 槽 0%→满格）**：installCors（lab-kotlin 镜像，fastapi CORSMiddleware 同语义）+ AppConfig 第 7 键 SAAS_CORS_ALLOWED_ORIGINS（requireEnv fail-fast）+ ktor-server-cors 依赖；TDD 红目击（preflight 405/ACAO null 2F）→3 钉绿；env 契约 6→7 key（example/test/production 三件同批，L0.5 parity）；deploy 三处+origin 级 reconcile loop（fastapi 正典 6 origin：本域+vue/react/nextjs/flutter/angular）；ci.yml test env+smoke 容器同批灌键（新 fail-fast 键漏灌=CI 连红指纹前置避开）；全门 L0-L5 exit 0；tag v0.2.3-20261210 上线后 reconcile 生效。
 - `v0.2.1-20261025`（2026-10-25）— docs(req): REQ-2026-003 收账——状态已完成（v0.2.0-20261025 首航全绿，prod 探针+hash 链闭合）
 - `v0.2.0-20261025`（2026-10-25）— feat(docs): REQ-2026-003 swagger 文档面——shared openapi.yaml 派生零漂移 + webjar + 根跳转
 - `v0.1.1-20261025`（2026-10-25）— fix(deploy): HEALTHCHECK --spider 发 HEAD 被 ktor /health 405——改 GET 真拉（首航指纹三）

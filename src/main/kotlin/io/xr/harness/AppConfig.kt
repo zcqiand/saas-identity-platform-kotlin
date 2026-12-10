@@ -8,7 +8,13 @@ data class AppConfig(
     val jwtIssuer: String,
     val jwtAudience: String,
     val jwtTtlSeconds: Long,
-)
+    val corsAllowedOrigins: String,
+) {
+
+  /** CORS 白名单 CSV → origin 列表（fastapi CORSMiddleware allow_origins 同语义）。 */
+  val corsOrigins: List<String>
+    get() = corsAllowedOrigins.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+}
 
 fun appConfigFromEnv(): AppConfig {
   fun req(name: String): String =
@@ -22,6 +28,7 @@ fun appConfigFromEnv(): AppConfig {
       jwtIssuer = req("JWT_ISSUER"),
       jwtAudience = req("JWT_AUDIENCE"),
       jwtTtlSeconds = ttl,
+      corsAllowedOrigins = req("SAAS_CORS_ALLOWED_ORIGINS"),
   )
 }
 

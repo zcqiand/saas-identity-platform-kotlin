@@ -21,6 +21,9 @@ dependencies {
   implementation("io.ktor:ktor-server-core")
   implementation("io.ktor:ktor-server-auth")
   implementation("io.ktor:ktor-server-resources")
+  // cors=SAAS_CORS_ALLOWED_ORIGINS 白名单（fastapi CORSMiddleware 同语义；lab-kotlin 镜像）。
+  // 版本走 ktor-bom。
+  implementation("io.ktor:ktor-server-cors")
   implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
   testImplementation(platform("org.junit:junit-bom:6.1.3"))
   testImplementation("org.junit.jupiter:junit-jupiter")

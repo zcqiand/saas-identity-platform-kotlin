@@ -1,6 +1,8 @@
 package io.xr.harness
 
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -10,6 +12,7 @@ import io.ktor.server.http.content.staticResources
 import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.resources.Resources
 import io.ktor.server.response.respond
@@ -17,6 +20,7 @@ import io.ktor.server.response.respondRedirect
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
+import java.net.URI
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
 import saas.identity.impl.AdminTenantsApiServiceImpl
 import saas.identity.impl.AuthApiServiceImpl
@@ -45,6 +49,7 @@ fun Application.harnessModule(cfg: AppConfig) {
   install(ContentNegotiation) { json() }
   // 生成区 AuthApi 用 typed routing（post<Paths.…>），必须装 Resources 插件
   install(Resources)
+  installCors(cfg)
   installErrorMapping()
   delegates(
       AppDelegates(
@@ -80,6 +85,28 @@ fun Application.harnessModule(cfg: AppConfig) {
 fun main() {
   val cfg = appConfigFromEnv()
   embeddedServer(Netty, port = cfg.serverPort) { harnessModule(cfg) }.start(wait = true)
+}
+
+/** CORS 白名单（SAAS_CORS_ALLOWED_ORIGINS，fastapi CORSMiddleware 同语义；lab-kotlin 镜像）。 */
+private fun Application.installCors(cfg: AppConfig) {
+  install(CORS) {
+    cfg.corsOrigins.forEach { raw ->
+      val origin = URI(raw)
+      // ktor 3.6 allowHost 无 ports 参数（javap + 源码实证）：端口拼进 host 串
+      // （host 按 Origin 头里的 host:port 形态匹配）；Origin 不带显式端口 = 默认端口
+      val host = if (origin.port == -1) (origin.host ?: "") else "${origin.host}:${origin.port}"
+      allowHost(host = host, schemes = listOf(origin.scheme))
+    }
+    // fastapi CORSMiddleware 口径（lab-kotlin 终审对齐）：allow_methods 含 CRUD 写动词
+    // （ktor 默认只有 GET/POST/HEAD，跨域 PUT/PATCH/DELETE 会被浏览器拦）、
+    // allow_credentials=true；headers 维持 Authorization/Content-Type 显式集
+    allowMethod(HttpMethod.Put)
+    allowMethod(HttpMethod.Patch)
+    allowMethod(HttpMethod.Delete)
+    allowCredentials = true
+    allowHeader(HttpHeaders.Authorization)
+    allowHeader(HttpHeaders.ContentType)
+  }
 }
 
 /** 错误只走异常映射（Review Focus 1：impl 永不直接 respond，防双 respond 崩）。 */

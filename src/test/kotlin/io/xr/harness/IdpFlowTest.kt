@@ -53,6 +53,7 @@ class IdpFlowTest {
             jwtIssuer = "saas-identity-platform",
             jwtAudience = "saas-identity-platform-clients",
             jwtTtlSeconds = 3600,
+            corsAllowedOrigins = TEST_CORS_ORIGINS,
         )
     jwt = JwtIssuer(cfg.jwtSigningKey, cfg.jwtIssuer, cfg.jwtAudience, cfg.jwtTtlSeconds)
   }

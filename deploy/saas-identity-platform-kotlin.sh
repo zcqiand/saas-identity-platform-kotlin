@@ -12,7 +12,8 @@
 #   - 运行时 Kotlin/JVM 21 + ktor Netty（eclipse-temurin:21-jre-jammy,
 #     Dockerfile 内钉死;installDist 产出 bin 启动脚本 + lib 全依赖）;端口 X09 段 5109(host=container)
 #   - ktor 读 DATABASE_URL 单串（fastapi 同形;AppConfig fail-fast,缺 key 启动即抛）
-#   - env 契约 6 key = .env.example 全集(L0.5 parity;本仓无 CORS 中间件,不写 CORS key)
+#   - env 契约 7 key = .env.example 全集(L0.5 parity);CORS 白名单=SAAS_CORS_ALLOWED_ORIGINS
+#     (fastapi CORSMiddleware 同语义;ktor installCors 2026-12-10 补装,SPA 直连面)
 #   - saas 是 IdP 本体:无 LAB_*/服务账号;JWT_SIGNING_KEY 由 GitHub Secrets
 #     持久化提供（自签自验,不与 lab 后端共享密钥）
 #
@@ -51,6 +52,7 @@ if [ ! -f "$BASE/kotlin.env" ]; then
       printf 'JWT_ISSUER=saas-identity-platform\n'
       printf 'JWT_AUDIENCE=saas-identity-platform-clients\n'
       printf 'JWT_TTL_SECONDS=3600\n'
+      printf 'SAAS_CORS_ALLOWED_ORIGINS=https://%s,https://saas-vue.xiangru.uk,https://saas-react.xiangru.uk,https://saas-nextjs.xiangru.uk,https://saas-flutter.xiangru.uk,https://saas-angular.xiangru.uk\n' "$NGINX_DOMAIN"
     } > "$BASE/kotlin.env"
     chown deploy:deploy "$BASE/kotlin.env" 2>/dev/null || true
     chmod 600 "$BASE/kotlin.env"
@@ -131,6 +133,22 @@ if [ -f "$BASE/kotlin.env" ]; then
   append_if_missing JWT_ISSUER 'saas-identity-platform'
   append_if_missing JWT_AUDIENCE 'saas-identity-platform-clients'
   append_if_missing JWT_TTL_SECONDS '3600'
+  append_if_missing SAAS_CORS_ALLOWED_ORIGINS "https://${NGINX_DOMAIN},https://saas-vue.xiangru.uk,https://saas-react.xiangru.uk,https://saas-nextjs.xiangru.uk,https://saas-flutter.xiangru.uk,https://saas-angular.xiangru.uk"
+
+  # origin 级无损追加（saas-fastapi deploy 正典同款形状）：saas 六 SPA 面
+  # （本域+vue/react/nextjs/flutter/angular）都可跨源直连本服务，存量 env-file
+  # 缺哪个 origin 补哪个（不整值覆盖，运维手工 origin 保留）。
+  for cors_origin in "https://${NGINX_DOMAIN}" \
+                     "https://saas-vue.xiangru.uk" \
+                     "https://saas-react.xiangru.uk" \
+                     "https://saas-nextjs.xiangru.uk" \
+                     "https://saas-flutter.xiangru.uk" \
+                     "https://saas-angular.xiangru.uk"; do
+    if grep -q '^SAAS_CORS_ALLOWED_ORIGINS=' "$BASE/kotlin.env" && ! grep '^SAAS_CORS_ALLOWED_ORIGINS=' "$BASE/kotlin.env" | grep -qF "$cors_origin"; then
+      sed -i "s#^\(SAAS_CORS_ALLOWED_ORIGINS=.*\)#\1,${cors_origin}#" "$BASE/kotlin.env"
+      echo "→ reconcile SAAS_CORS_ALLOWED_ORIGINS: 追加缺失 origin ${cors_origin}（origin 级，不整值覆盖）"
+    fi
+  done
   if ! grep -q '^JWT_SIGNING_KEY=..*' "$BASE/kotlin.env"; then
     echo "ERROR: $BASE/kotlin.env JWT_SIGNING_KEY missing/empty — 去 GitHub Secrets 补 JWT_SIGNING_KEY 后重跑" >&2
     exit 1

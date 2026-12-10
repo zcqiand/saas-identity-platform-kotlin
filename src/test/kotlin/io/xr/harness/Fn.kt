@@ -1,5 +1,9 @@
 package io.xr.harness
 
+/** CORS dev 白名单测试值（.env.test SAAS_CORS_ALLOWED_ORIGINS 同值；CorsTest 与各装配测试共用）。 */
+const val TEST_CORS_ORIGINS =
+    "http://localhost:5101,http://localhost:5102,http://localhost:5103,http://localhost:5108,http://localhost:5112"
+
 /**
  * 声明该测试直接验证的功能子项 ID（java-spring @Fn 的 Kotlin 同源移植）。
  *

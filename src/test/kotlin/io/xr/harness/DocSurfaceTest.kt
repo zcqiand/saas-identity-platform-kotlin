@@ -32,6 +32,7 @@ class DocSurfaceTest {
             jwtIssuer = "saas-identity-platform",
             jwtAudience = "saas-identity-platform-clients",
             jwtTtlSeconds = 3600,
+            corsAllowedOrigins = TEST_CORS_ORIGINS,
         )
   }
 
