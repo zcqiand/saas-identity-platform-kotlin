@@ -38,7 +38,7 @@ import saas.identity.impl.JwtIssuer
  * 首行（verifyPathTenant(null) 镜像——JWT 在场即可，不比对 tenant_id，T3 AdminClients 平台面同款）。status 真值：DB smallint
  * 两态（1=active/0=suspended，ADR-0057 正典 nextjs lib/status.ts），读路径回填库值——list「恒 active」quirk 拆除（saas-go
  * I63 同族）。 create：tenantKey 平台唯一 dup 409（PG 23505 oracle 镜像）、新行 status=active；get：未知 id 404
- * envelope；patch：只动显式字段 + updatedAt 必刷，status 契约字符串枚举往返真值；delete：幂等（首删 204/200、重复 404）+
+ * envelope；patch：只动显式字段 + updatedAt 必刷，status 契约字符串枚举往返真值；delete：幂等（首删精确 204、重复 404）+
  * 级联清成员/角色/应用订阅（shared FK ON DELETE CASCADE 拓扑镜像）。
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -221,15 +221,16 @@ class AdminTenantsWriteTest {
 
   // —— M00.F01.I05 删除租户（CT I33） ——
 
-  /** 首删 204/200、重复删 404（幂等契约）；删后 GET 404。 */
+  /** 首删精确 204（shared 契约 + nextjs oracle 全靶同值，CT I33 严格钉；200 = void op 模板缺陷档）、重复删 404（幂等契约）；删后 GET 404。 */
   @Test
   @Fn(["M00.F01.I05"])
   fun deleteTenantFirstSucceedsRepeatIs404() {
     val id = createTenant("del")
     val first = call("DELETE", adminPath(id))
-    assertTrue(
-        first.status == HttpStatusCode.OK || first.status == HttpStatusCode.NoContent,
-        "首删期望 200/204 实得 ${first.status}",
+    assertEquals(
+        HttpStatusCode.NoContent,
+        first.status,
+        "首删期望 204 实得 ${first.status}",
     )
     assertEquals(HttpStatusCode.NotFound, call("DELETE", adminPath(id)).status)
     assertEquals(HttpStatusCode.NotFound, call("GET", adminPath(id)).status)
@@ -241,9 +242,10 @@ class AdminTenantsWriteTest {
   fun deleteTenantCascadesDependents() {
     // 种子 t1 挂 MEMBER1 + ROLE1 + 一条 saas-console 订阅
     val resp = call("DELETE", adminPath(ScratchDb.TENANT1.toString()))
-    assertTrue(
-        resp.status == HttpStatusCode.OK || resp.status == HttpStatusCode.NoContent,
-        "删 t1 期望 200/204 实得 ${resp.status}",
+    assertEquals(
+        HttpStatusCode.NoContent,
+        resp.status,
+        "删 t1 期望 204 实得 ${resp.status}",
     )
     val counts = runBlocking {
       suspendTransaction(db) {

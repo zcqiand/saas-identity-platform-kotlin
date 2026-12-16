@@ -12,6 +12,27 @@
 
 ## [Unreleased]
 
+- fix(impl): **admin tenants DELETE 200→204 家族收敛（void op 模板缺陷族第二成员）** +
+  T8 收官接线（域切片批 Task 8，REQ-2026-046，大切片批 spec
+  `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
+  ① T8 开工 CT 全量重盘（CONTRACT_TARGETS=nextjs,kotlin 双通道，saas_dev seeded）：
+  首轮 **213/214，1 failed** = admin-tenants.test.ts I33 kotlin DELETE /admin/tenants/{id}
+  期望 204 实得 200（CT 全靶严格 204、nextjs oracle 204；kotlin 独分歧）。定性 = AuthApi
+  sessionsLogout 同族同形（void op 生成模板 `call.respond(Unit)` 串化 "{}" → 200，
+  T7 CHANGELOG 债行家族第二成员）——修向 204，**生成区手改补丁一处（评审待认）**：
+  AdminTenantsApi.kt adminTenantsDeleteTenant 路由 `call.respond(result)` →
+  `respond(HttpStatusCode.NoContent)`，banner 注记在案（regen 会覆写，须修 ktor 生成器
+  模板 void → respond(NoContent) 再重生，与 T7 债行同源同收口）；**既有测试改钉两处
+  （非迁就）**：AdminTenantsWriteTest 首删/级联删原「200/204 容差」收严为精确 204
+  （CT I33 全靶严格钉真值）。复跑 **214/214 全绿 0 failed**（exit 0，证据 log/json 落
+  `_work/t8-ct-evidence/`）；本地全量 178 测 0 败（--rerun-tasks 强制真跑 + trace.json
+  刷新）；gate L0-L5 exit 0。
+  ② 镜像 GA 翻转两波（开发中→已上线③，凭 CT 214/214 0 failed 验收记录，tree_change
+  --apply 免批通道）+ **contract-baseline job 接线**（照 saas-django ci.yml:156-269
+  正典 kotlin 替换：PG16 saas_p2_test、7 键 env（SERVER_PORT=5109 + JWT 四件 +
+  CORS + CONTRACT_CLEANUP_PG_URL）、无 DJANGO_* 键、本仓 `./gradlew --no-daemon run`
+  探活 grep `'"ok":true'`（ktor 形状）、nextjs sibling 先 install 再 migrate、CT 步
+  CONTRACT_TARGETS=nextjs,kotlin、deploy.needs 双闸）。
 - fix(impl): **语义修复双点——oauth 契约外字段剥离正式钉 + logout 200→204 家族收敛**
   （域切片批 Task 7，REQ-2026-046，大切片批 spec
   `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——

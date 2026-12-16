@@ -59,7 +59,14 @@ fun Route.AdminTenantsApi() {
         
         val delegate = adminTenantsApiDelegate ?: throw APINotImplementedException("API operation adminTenantsDeleteTenant has not been implemented yet.")
         val result = delegate.adminTenantsDeleteTenant(id, call)
-        call.respond(result)
+        // [generated-defect patch 2026-12-17 域切片批 T8（REQ-2026-046），评审待认]
+        // void op 生成模板 `call.respond(result)` 把 Unit 经 ContentNegotiation 串化成 "{}"
+        // → 200 OK，与 shared 契约 204（openapi.yaml DELETE /api/v1/admin/tenants/{id}）及
+        // nextjs oracle 相悖（CT admin-tenants.test.ts I33 全靶严格 204，kotlin 200 =
+        // status 分叉）。与 AuthApi.kt sessionsLogout 补丁（T7）同族同形。regen 会覆写
+        // 本补丁——须先修 ktor 生成器模板（void → respond(HttpStatusCode.NoContent)）
+        // 再重生成本仓（CHANGELOG 债务行在案）。
+        call.respond(HttpStatusCode.NoContent)
         
         
     }
