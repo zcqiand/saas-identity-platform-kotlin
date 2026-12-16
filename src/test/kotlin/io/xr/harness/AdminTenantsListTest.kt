@@ -89,11 +89,15 @@ class AdminTenantsListTest {
     assertEquals(3, obj["total"]!!.jsonPrimitive.int)
     assertEquals(0, obj["page"]!!.jsonPrimitive.int)
     assertEquals(100, obj["pageSize"]!!.jsonPrimitive.int)
-    // 读路径 status 恒 active（springboot 参照）
-    assertEquals(
-        "active",
-        obj["items"]!!.jsonArray[2].jsonObject["status"]!!.jsonPrimitive.content,
-    )
+    // 读路径 status 真值（ADR-0057 两态正典；Task 6 改钉=修测试钉真值语义，非迁就——
+    // 初版「恒 active」quirk 已拆，list 无序断言按 tenantKey 查两态而非按下标）
+    val statusByTenantKey =
+        obj["items"]!!.jsonArray.associate {
+          it.jsonObject["tenantKey"]!!.jsonPrimitive.content to
+              it.jsonObject["status"]!!.jsonPrimitive.content
+        }
+    assertEquals("active", statusByTenantKey["t1"])
+    assertEquals("suspended", statusByTenantKey["t3"])
   }
 
   @Test

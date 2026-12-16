@@ -12,6 +12,36 @@
 
 ## [Unreleased]
 
+- feat(impl): **M00.F01 admin tenants 写面 4 op + status 两态真值映射落地**（域切片批
+  Task 6，REQ-2026-046，大切片批 spec
+  `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
+  AdminTenantsApiServiceImpl 补 create/get/patch/delete（nextjs admin-tenants oracle
+  语义镜像：平台域守卫 4 op 全部 requireBearer 首行——verifyPathTenant(null) 镜像
+  JWT 在场即放行，**不挂 requirePathTenant**（T3 AdminClients 平台面同款）；寻址契约
+  path {id} = tenant.id UUID 列，坏 UUID → 404；**status 两态真值映射**——2026-12-05
+  人裁 ADR-0057 收敛正典 = nextjs lib/status.ts tenantStatusFromSmallint（1=active
+  其余=suspended），读路径（list/detail）回填库值，写侧 active→1/suspended→0，
+  **本 impl 初版「读路径恒 active」quirk 拆除**（CT I63 种子锚绝对断言钉死停用租户读
+  侧必须 suspended，恒 active = 四方同病共泳假绿位，saas-go I63 同族）；create
+  tenantKey 平台唯一 dup 预检 409（PG 23505 oracle 镜像，uk_tenant_key）、新行
+  status=active；patch 只动显式字段（全 null 短路回读现行行不触 DB 不刷
+  updatedAt——oracle「patch 只有 updatedAt」分支镜像）+ updatedAt 必刷；delete 幂等
+  （首删 200/204、重复删 404，oracle 语义；rails ifPresent 静默 204 档位不镜像）+
+  级联清成员/角色绑定/角色/应用订阅（shared FK ON DELETE CASCADE 拓扑镜像，Exposed
+  无 FK 声明故手工清）；既有 list（0 基合规）只改 status 真值映射其余不动。
+  **既有测试改钉一处**（非迁就）：AdminTenantsListTest listTenantsLabConsumptionShape
+  原钉 items[2] 恒 active（quirk 假绿位），改钉 = 按 tenantKey 查两态真值
+  （t1=active/t3=suspended），修测试钉真值语义。**生成区手改补丁一处**
+  （UpdateTenantRequest.validate()，评审待认）：optional+minLength 组合生成器缺陷
+  （T2 email 判空族第三形态）——模板对 optional name 的校验未判空，`(name ?: "")`
+  把缺席折成空串恒不过 minLength，PATCH 只带 status 的合法请求全被误拒 400；补丁 =
+  两处长度检查加 `name != null &&` 判空守卫（invalid-string → 400 语义保留），regen
+  会覆写，须先修 shared 生成管线（optional+minLength 组合判空）再重生成本仓。
+  TDD：11 新测先红（10 败实证 2026-12-16T23:20:33+0800 red.json 在案，红因两类齐全
+  = APINotImplemented 500 七测 + status 恒 active 一测，显式分页回显为回归钉即绿），
+  phase red→green phase.py 凭证据手动翻转；后绿，全量 175 测 0 败；gate L0-L5
+  exit 0。镜像登记免批（tree_change 类①）function-tree M00.F01（I02-I05）共 4 I 行
+  （F 行已在、I01 已在，新行整体留开发中，GA 翻转留收官任务）。
 - feat(impl): **M00.F05 租户应用订阅 4 op 落地**（域切片批 Task 5，REQ-2026-046，大切片批
   spec `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
   TenantApplicationsApiServiceImpl（nextjs tenants/[tenantId]/applications oracle 语义

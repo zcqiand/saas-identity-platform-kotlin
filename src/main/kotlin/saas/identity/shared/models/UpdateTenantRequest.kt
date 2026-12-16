@@ -27,7 +27,14 @@ data class UpdateTenantRequest(
 )
 {
         fun validate() {
-            if ((name ?: "").length < 2) {
+        // —— 生成区手改补丁（域切片批 Task 6，2026-12-16，评审待认）——
+        // optional+minLength 组合生成器缺陷（UpdateSysUserRequest email 判空族第三形态）：模板对
+        // optional name 的校验未判空——(name ?: "") 把缺席折成空串恒不过 minLength，PATCH 只带
+        // status 的合法请求全被误拒 400（CT I32 只改 name 探得，只改 status 面 CT 暂未钉）。契约
+        // 语义（name 可选，长度仅在有值时适用）与四后端一致（fastapi pydantic / springboot @Valid /
+        // aspnetcore DataAnnotations / nextjs zod 均 null 跳过）。**生成器模板修复挂账**：regen 会
+        // 覆写本补丁，须先修 shared 生成管线（optional+minLength 组合判空）再重生成本仓。
+            if (name != null && (name).length < 2) {
         throw BadParameterException(
             message = "Property name length should be >= 2",
             parameterName = "name",
@@ -36,7 +43,7 @@ data class UpdateTenantRequest(
             actualValue = (name ?: "").length
         )
     }
-    if ((name ?: "").length > 128) {
+    if (name != null && (name).length > 128) {
         throw BadParameterException(
             message = "Property name length should be <= 128",
             parameterName = "name",
