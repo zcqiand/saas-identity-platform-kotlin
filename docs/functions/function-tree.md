@@ -138,8 +138,30 @@
 
 | 功能 ID | 功能名称 | 说明 | 状态 |
 |---|---|---|---|
+| M04.F01 | 应用维护 | 应用 CRUD + 公共元数据（旧 M04.F01 + 旧 M04.F05） | 开发中 |
+| M04.F02 | 应用启用/停用 | `status` 字段切换（旧 M04.F02） | 开发中 |
 | M04.F03 | 身份认证 | OAuth authorize + token + refresh（旧 M04.F03.I07-I09） | 已上线 |
 | M04.F04 | 菜单管理 | 菜单 CRUD + 结构 + 当前用户菜单（旧 M08 + 旧 M09 渲染部分） | 开发中 |
+
+### M04.F01 应用维护
+
+> op 落表：`oauth_client`（panorama §2.5；寻址契约 path {clientId} = client_id 字符串列，9/7 SSOT pivot）。
+> 域切片批 Task 3（REQ-2026-046，大切片批 spec `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）：6 op 镜像自 shared BASE（5 op 平台域 bearer-only + I06 apps-public 无守卫公开端点）。
+
+| 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
+|---|---|---|---|---|---|
+| M04.F01.I01 | OAuth 应用列表 | 接口 | 前端+后端 | 【平台】平台 admin 列出全部 OAuth 应用（分页+过滤；`admin-clients.tsp:8`） | 开发中 |
+| M04.F01.I02 | 创建 OAuth 应用 | 接口 | 前端+后端 | 【平台】注册新 OAuth client（含 redirect_uri 白名单与密钥生成；`admin-clients.tsp:12`） | 开发中 |
+| M04.F01.I03 | OAuth 应用详情 | 接口 | 前端+后端 | 【平台】查看应用完整配置（密钥仅回指纹，不返明文；`admin-clients.tsp:16`） | 开发中 |
+| M04.F01.I04 | 更新 OAuth 应用 | 接口 | 前端+后端 | 【平台】修改名称/redirect_uri 白名单/允许的 scope 等（`admin-clients.tsp:21`） | 开发中 |
+| M04.F01.I05 | 删除 OAuth 应用 | 接口 | 前端+后端 | 【平台】移除应用并吊销该 client 名下所有 access/refresh token（`admin-clients.tsp:26`） | 开发中 |
+| M04.F01.I06 | 公共 client 元数据 | 接口 | 前端+后端 | 公开端点匿名可读 clientId/name/logo（供登录页应用选择；`clients.tsp:10`） | 开发中 |
+
+### M04.F02 应用启用/停用
+
+| 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
+|---|---|---|---|---|---|
+| M04.F02.I01 | 启用/停用应用 | 接口 | 前端+后端 | 【平台】切换 status 字段；禁用后该 client 的所有 OAuth/token 端点立即拒绝（`admin-clients.tsp:32`） | 开发中 |
 
 ### M04.F03 身份认证
 
