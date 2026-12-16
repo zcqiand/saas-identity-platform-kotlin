@@ -3,6 +3,7 @@ package saas.identity.impl
 import io.ktor.server.routing.RoutingCall
 import java.time.OffsetDateTime
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.toList
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -117,27 +118,31 @@ class TenantMembersApiServiceImpl(private val db: R2dbcDatabase, private val jwt
     requirePathTenant(claims, tenantId)
     val tid = uuidOrNull(tenantId) ?: throw NotFoundError(MEMBER_NOT_FOUND)
     val req = createSysUserRequest
-    // username 由契约 minLength=1 挡；email 缺失/空 → 400（fastapi「username and email are required」镜像）
+    // username 由契约 minLength=1 挡；email 缺失/空 → 400（fastapi「username and email are required」镜像；
+    // 生成区手改补丁后本检查为实拦——见 CreateSysUserRequest 同族 email 正则 null 守卫挂账）
     if (req.email.isNullOrEmpty()) throw BadRequestError("username and email are required")
-    // password 契约 optional（重建即复用可缺省）；本仓复用语义未实装（fastapi 同欠账）——新建路径无密即 400
-    val password = req.password ?: throw BadRequestError("password required for new-user create")
+    // password null/短密由生成区 validate 挡（(password ?: "").length < 8 → 400；generated plugin 路由面必调
+    // validate，TenantMembersApi.kt:81）——impl 不重复校验（Minor-4，评审 fix round 1：原 null 400 分支为死代码）
     val now = OffsetDateTime.now()
     val newUserId = Uuid.random()
     val newMemberId = Uuid.random()
     return suspendTransaction(db) {
       // username/email 全局唯一（uk_sys_user_username/email）：命中既有 → 400（fastapi commit_or_bad_request
-      // 撞约束同语义；「重建即复用」挂账另批，CT relink 比对面收窄不含 ktor）
+      // 撞约束同语义；「重建即复用」挂账另批，CT relink 比对面收窄不含 ktor）。Minor-3（评审 fix round 1）：
+      // firstOrNull 非 singleOrNull——or 查询可能双命中（username 撞 A 且 email 撞 B），Flow.singleOrNull
+      // 遇多元素抛 IllegalStateException=500，oracle（fastapi 约束撞）语义是 400
       val dup =
           SysUserTable.selectAll()
               .where {
                 (SysUserTable.username eq req.username) or (SysUserTable.email eq req.email)
               }
-              .singleOrNull()
+              .firstOrNull()
       if (dup != null) throw BadRequestError("username or email already exists")
       SysUserTable.insert {
         it[SysUserTable.id] = newUserId
         it[SysUserTable.username] = req.username
-        it[SysUserTable.password] = PLAIN_PASSWORD_PREFIX + password
+        // ! 安全：null 密码已被生成区 validate 400 拦在前（见上注），不可达路径 fail-fast
+        it[SysUserTable.password] = PLAIN_PASSWORD_PREFIX + req.password!!
         it[SysUserTable.email] = req.email
         it[SysUserTable.mobile] = req.mobile
         it[SysUserTable.status] = CREATED_USER_STATUS

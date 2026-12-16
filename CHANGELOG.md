@@ -32,10 +32,23 @@
   已废弃不镜像）+ M01.F02.I01 共 7 I 行，GA 翻转留收官任务。**两枚指纹挂账
   评审待认**：①生成区手改补丁 UpdateSysUserRequest.validate() email 正则
   null 守卫（optional+email 组合生成器缺陷，全 PATCH 无 email 400 假红根因；
-  regen 会覆写，须修 shared 生成管线再重生）；② Json ignoreUnknownKeys=true
-  是 Application.kt 全局面配置（缺省抛 SerializationException→400，与四后端
-  zod strip/pydantic ignore-extra 契约面漂移）。fn map would-be 行报
-  task-2-report.md §6。
+  regen 会覆写，须修 shared 生成管线再重生——**同一裸 `matches(email.toString())`
+  缺陷模式全仓共 5 处生成模型**：UpdateSysUserRequest.kt:71 / CreateSysUserRequest.kt:71
+  / SysUser.kt:77 / CurrentUser.kt:47 / TenantMemberUserView.kt:89（另
+  TenantMembersListTenantUsers200Response.kt:36 链式 items.forEach{it.validate()}），
+  本批只手改 UpdateSysUserRequest（活缺陷面），其余 4 处休眠面**不**本批手改、
+  随 shared 生成器模板修复全家族 regen 波一并退役）；② Json
+  ignoreUnknownKeys=true 是 Application.kt 全局面配置（缺省抛
+  SerializationException→400，与四后端 zod strip/pydantic ignore-extra
+  契约面漂移）。fn map would-be 行报 task-2-report.md §6。
+  **Fix round 1（评审人裁三修复+两记录）**：Minor-3 dup 预检 firstOrNull 替
+  singleOrNull（or 查询双命中——username 撞 A 且 email 撞 B——Flow.singleOrNull
+  抛 IllegalStateException=500，oracle fastapi 约束撞=400；新回归钉
+  createMemberCrossCollisionUsernameAndEmailIs400 先红 2026-12-16T21:22:35+0800
+  red.json 在案后绿）；Minor-4 删 impl password null 死代码分支（生成区
+  validate `(password ?: "").length < 8` 已 400 null/短密，generated plugin
+  路由面必调 validate；email 检查保留且生成区补丁后为实拦）；Minor-5 测试注释
+  字面量对齐（"short7"=6 字符）。全量 112 测 0 败；gate L0-L5 exit 0。
 - feat(impl): **M00.F03 租户角色 5 op + M00.F04 角色菜单授权 3 op 落地**（域切片批
   Task 1，REQ-2026-046，大切片批 spec
   `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——

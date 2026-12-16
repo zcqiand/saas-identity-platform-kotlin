@@ -302,7 +302,7 @@ class TenantMembersApiTest {
     assertTrue(o.containsKey("code") && o.containsKey("message"), "400 envelope 形状缺字段")
   }
 
-  /** 5.59 D-2 回归钉：password 7 字符 < minLength(8) → 400（生成区 validate 挡，impl 不重复校验）。 */
+  /** 5.59 D-2 回归钉：password 6 字符（"short7"）< minLength(8) → 400（生成区 validate 挡，impl 不重复校验）。 */
   @Test
   @Fn(["M00.F02.I02"])
   fun createMemberShortPasswordIs400() {
@@ -322,6 +322,21 @@ class TenantMembersApiTest {
     val resp =
         call("POST", membersBase(), """{"username":"ct-no-email","password":"dev-password-123"}""")
     assertEquals(HttpStatusCode.BadRequest, resp.status)
+  }
+
+  /**
+   * Minor-3 回归钉（评审 fix round 1）：username 撞 A 且 email 撞 B（or 查询双命中两行）→ 400 非 500—— Flow.singleOrNull
+   * 遇多元素抛 IllegalStateException=500，oracle（fastapi 约束撞）语义是 400。
+   */
+  @Test
+  @Fn(["M00.F02.I02"])
+  fun createMemberCrossCollisionUsernameAndEmailIs400() {
+    call("POST", membersBase(), createBody("ct-x-user", "ct-x-a@test.io"))
+    call("POST", membersBase(), createBody("ct-x-other", "ct-x-b@test.io"))
+    val resp = call("POST", membersBase(), createBody("ct-x-user", "ct-x-b@test.io"))
+    assertEquals(HttpStatusCode.BadRequest, resp.status)
+    val o = obj(resp.body)
+    assertTrue(o.containsKey("code") && o.containsKey("message"), "400 envelope 形状缺字段")
   }
 
   // —— M00.F02.I04 更新成员 ——
