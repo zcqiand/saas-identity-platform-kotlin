@@ -39,10 +39,13 @@ data class CreateSysMenuRequest(
 )
 {
         fun validate() {
-            
-            
+
+
+            // 生成区手改补丁（UpdateSysUserRequest.validate() email null 守卫同族缺陷，评审待认在册）：
+            // optional+uuid 组合生成器缺陷——裸 Uuid.parse(parentId.toString()) 对缺省 null 直接 400，
+            // 全 create 无 parentId 假红根因；regen 会覆写，须修 shared 生成管线再重生。
             try {
-        kotlin.uuid.Uuid.parse(parentId.toString())
+        parentId?.let { kotlin.uuid.Uuid.parse(it.toString()) }
     } catch (e: IllegalArgumentException) {
         throw BadParameterException(
             message = "Property parentId should be a valid UUID",

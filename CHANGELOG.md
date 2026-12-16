@@ -12,6 +12,34 @@
 
 ## [Unreleased]
 
+- feat(impl): **M04.F04 菜单管理 7 op 落地**（域切片批 Task 4，REQ-2026-046，大切片批
+  spec `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
+  ClientMenusApiServiceImpl（nextjs clients/[clientId]/menus oracle 语义镜像：平台域守卫
+  7 op 全部 requireBearer 首行——verifyPathTenant(null) 镜像 JWT 在场即放行，**不挂
+  requirePathTenant**（T3 AdminClients 平台面同款）；寻址契约双层：path {clientId} 接受
+  UUID 或 app code（nextjs client-resolver resolveClientRow 镜像——UUID 形态按
+  oauth_client.id 匹配否则按 client_id 列匹配），sys_menu 查询一律用解析行 client_id
+  列值；list 扁平数组排序 sortOrder asc/title asc；type smallint 映射
+  directory=1/menu=2/button=3；create 缺省 parentId=零值 sentinel/sortOrder=0/status=1；
+  patch 只动显式字段全 null 短路回读；delete 幂等（重复 404）+ 级联清子菜单与角色菜单
+  授权（shared FK ON DELETE CASCADE 拓扑镜像手工清一层）；reorder 按数组下标写
+  sortOrder 回该 app 全部菜单（path {menuId} 不动不校验归属——oracle 原样）；parent
+  null → 顶级零值 sentinel，坏 UUID 400）；Application.kt 挂 ClientMenusApi。
+  TDD：18 新测先红（18 败实证 2026-12-16T22:08:21+0800 red.json 在案，phase red→green
+  phase.py 手动翻转）后绿，全量 147 测 0 败；gate L0-L5 exit 0。镜像登记免批
+  （tree_change 类①）function-tree M04.F04（I01-I07）共 7 I 行（F 行已在，
+  M04.F04 整体留开发中，GA 翻转留收官任务）。**偏差记录三则**：①nextjs oracle
+  detail/parent 响应 status 字符串化（"active"/"disabled"）——契约 int32，ktor
+  契约为准透传数字（T3 同裁定），不镜像；②生成区手改补丁
+  CreateSysMenuRequest/UpdateSysMenuRequest.validate() parentId null 守卫——
+  optional+uuid 组合生成器缺陷（裸 `Uuid.parse(parentId.toString())` 对缺省 null 直接
+  400，全 create/PATCH 无 parentId 假红根因，UpdateSysUserRequest.validate() email
+  null 守卫同族），regen 会覆写须修 shared 生成管线再重生（评审待认在册）；
+  ③nextjs reorder 用 resolveClientId 后按 oauth_client.id（UUID）查 sys_menu——与
+  resolver 自身注记「查 sys_menu 必须用 client_id 列值」相悖（code 形态数据回空），
+  ktor 用解析行 client_id 列值查询（与 list/create 一致、feature 真可用），oracle
+  字面查询 quirk 不镜像。另：nextjs create/patch 的 title min(2)max(64) 是本地防御性
+  收紧超 TSP 契约（5.59 C-3 维持现状），生成区 validate 无该约束，不镜像。
 - feat(impl): **M04.F01 应用维护 5 op + M04.F01.I06 公共 client 元数据 + M04.F02.I01
   启用/停用落地**（域切片批 Task 3，REQ-2026-046，大切片批 spec
   `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——

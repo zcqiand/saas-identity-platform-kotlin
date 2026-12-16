@@ -27,6 +27,7 @@ import saas.identity.impl.AdminClientsApiServiceImpl
 import saas.identity.impl.AdminTenantsApiServiceImpl
 import saas.identity.impl.AuthApiServiceImpl
 import saas.identity.impl.BadRequestError
+import saas.identity.impl.ClientMenusApiServiceImpl
 import saas.identity.impl.ClientsApiServiceImpl
 import saas.identity.impl.ConflictError
 import saas.identity.impl.ForbiddenError
@@ -43,6 +44,7 @@ import saas.identity.impl.TokenPair
 import saas.identity.shared.api.AdminClientsApi
 import saas.identity.shared.api.AdminTenantsApi
 import saas.identity.shared.api.AuthApi
+import saas.identity.shared.api.ClientMenusApi
 import saas.identity.shared.api.ClientsApi
 import saas.identity.shared.api.MeApi
 import saas.identity.shared.api.OauthApi
@@ -76,6 +78,7 @@ fun Application.harnessModule(cfg: AppConfig) {
   delegates(
       AppDelegates(
           adminClientsApiDelegate = AdminClientsApiServiceImpl(db, jwt),
+          clientMenusApiDelegate = ClientMenusApiServiceImpl(db, jwt),
           clientsApiDelegate = ClientsApiServiceImpl(db),
           authApiDelegate = AuthApiServiceImpl(db, jwt),
           adminTenantsApiDelegate = AdminTenantsApiServiceImpl(db, jwt),
@@ -104,6 +107,7 @@ fun Application.harnessModule(cfg: AppConfig) {
     staticResources("/swagger-ui", "META-INF/resources/webjars/swagger-ui-dist")
     AuthApi()
     AdminClientsApi()
+    ClientMenusApi()
     ClientsApi()
     AdminTenantsApi()
     MeApi()
