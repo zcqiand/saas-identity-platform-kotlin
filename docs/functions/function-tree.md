@@ -42,6 +42,7 @@
 | M00.F02 | 租户成员 | tenant-scoped 成员 CRUD + 邀请/接受/状态（旧 M01.F01 + 部分 M01.F02 + 旧 M01.F03） | 开发中 |
 | M00.F03 | 租户角色 | tenant × client 作用域角色 CRUD（旧 M02.F01） | 开发中 |
 | M00.F04 | 角色权限 | role↔permission 矩阵 + 角色菜单授权（旧 M02.F02 + 旧 M09.F01/F02） | 开发中 |
+| M00.F05 | 租户应用 | `tenant_application` 订阅管理（旧 M04.F04） | 开发中 |
 
 ### M00.F01 租户维护
 
@@ -86,6 +87,18 @@
 | M00.F04.I02 | 角色已授权菜单查询 | 接口 | 前端+后端 | 查看角色当前已分配的菜单 ID 列表（用于 UI 勾选回显；`tenant-role-menus.tsp:9`） | 开发中 |
 | M00.F04.I03 | 整批设置角色菜单 | 接口 | 前端+后端 | 用菜单 ID 集合覆盖角色菜单授权（PUT 全量替换；`tenant-role-menus.tsp:17`） | 开发中 |
 | M00.F04.I04 | 清空角色菜单 | 接口 | 前端+后端 | 清空角色所有菜单授权（角色登录后不再渲染菜单；`tenant-role-menus.tsp:26`） | 开发中 |
+
+### M00.F05 租户应用
+
+> op 落表：`tenant_application`（panorama §2.3；订阅 clientId 维度，FK → oauth_client.client_id）。
+> 域切片批 Task 5（REQ-2026-046，大切片批 spec `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）：4 op 镜像自 shared BASE。
+
+| 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
+|---|---|---|---|---|---|
+| M00.F05.I01 | 列出租户应用 | 接口 | 前端+后端 | 查看租户当前订阅的全部应用（含状态/到期时间；`tenant-applications.tsp:8`） | 开发中 |
+| M00.F05.I02 | 订阅应用 | 接口 | 前端+后端 | 为租户启用应用订阅（绑定 clientId 与生效时间；`tenant-applications.tsp:16`） | 开发中 |
+| M00.F05.I03 | 更新应用订阅 | 接口 | 前端+后端 | 修改订阅的状态或到期时间（`tenant-applications.tsp:23`） | 开发中 |
+| M00.F05.I04 | 移除应用订阅 | 接口 | 前端+后端 | 取消应用订阅（不删除应用本体；`tenant-applications.tsp:32`） | 开发中 |
 
 ---
 
