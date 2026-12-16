@@ -37,6 +37,7 @@ import saas.identity.impl.LockedAccountError
 import saas.identity.impl.MeApiServiceImpl
 import saas.identity.impl.NotFoundError
 import saas.identity.impl.OauthApiServiceImpl
+import saas.identity.impl.TenantApplicationsApiServiceImpl
 import saas.identity.impl.TenantMembersApiServiceImpl
 import saas.identity.impl.TenantRoleMenusApiServiceImpl
 import saas.identity.impl.TenantRolesApiServiceImpl
@@ -48,6 +49,7 @@ import saas.identity.shared.api.ClientMenusApi
 import saas.identity.shared.api.ClientsApi
 import saas.identity.shared.api.MeApi
 import saas.identity.shared.api.OauthApi
+import saas.identity.shared.api.TenantApplicationsApi
 import saas.identity.shared.api.TenantMembersApi
 import saas.identity.shared.api.TenantRoleMenusApi
 import saas.identity.shared.api.TenantRolesApi
@@ -84,6 +86,7 @@ fun Application.harnessModule(cfg: AppConfig) {
           adminTenantsApiDelegate = AdminTenantsApiServiceImpl(db, jwt),
           meApiDelegate = MeApiServiceImpl(db, jwt),
           oauthApiDelegate = OauthApiServiceImpl(db, jwt, TokenPair(db)),
+          tenantApplicationsApiDelegate = TenantApplicationsApiServiceImpl(db, jwt),
           tenantRolesApiDelegate = TenantRolesApiServiceImpl(db, jwt),
           tenantRoleMenusApiDelegate = TenantRoleMenusApiServiceImpl(db, jwt),
           tenantMembersApiDelegate = TenantMembersApiServiceImpl(db, jwt),
@@ -112,6 +115,7 @@ fun Application.harnessModule(cfg: AppConfig) {
     AdminTenantsApi()
     MeApi()
     OauthApi()
+    TenantApplicationsApi()
     TenantRolesApi()
     TenantRoleMenusApi()
     TenantMembersApi()

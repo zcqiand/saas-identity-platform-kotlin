@@ -12,6 +12,27 @@
 
 ## [Unreleased]
 
+- feat(impl): **M00.F05 租户应用订阅 4 op 落地**（域切片批 Task 5，REQ-2026-046，大切片批
+  spec `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
+  TenantApplicationsApiServiceImpl（nextjs tenants/[tenantId]/applications oracle 语义
+  镜像 + saas-django 切片 T7 正典旁证：**tenant-scoped 面**每 op requireBearer 后
+  requirePathTenant（T1 fix round 1 人裁统一模式）；list 0 基分页缺省 page=0/pageSize=20
+  显值回显、pageSize clamp [1,100]、排序 created_at asc + id asc（django 正典家族定序，
+  CT 不测序取确定性档位）、wrapper {items,page,pageSize,total}、expireTime null → 键省略
+  （encodeDefaults=false 吃默认 null，oracle `?? undefined` 同形状）；subscribe 缺
+  status=1 + expireTime ISO 落库（非 ISO → 400 "expireTime must be ISO datetime"，
+  naive 无时区视作 UTC）、FK 目标先行校验（未知 clientId → 404 "Unknown clientId"，
+  禁盲插撞 DB FK 500）、dup 预检 400 干净 message（CT I75 钉死非 nextjs 档位，nextjs
+  oracle 409 分叉不镜像）、缺 clientId 400（生成区 validate 无约束，oracle zod min1
+  镜像）、响应 200；update 寻址 (tenant_id, client_id) 字符串列（非 UUID id）、status
+  契约 int32 数字透传（生成区必填 Int，nextjs normalizeStatus 字符串别名族不进本栈）、
+  expireTime partial-update（null 不改——生成区 nullable 模型无法区分「缺席」与「显式
+  null」，oracle 显式 null 清空分叉不可达）、miss → 404 "Subscription not found"；
+  delete 幂等（首删 200/204、重复删 404，oracle 语义；rails ifPresent 静默 204 档位
+  不镜像）；Application.kt 挂 TenantApplicationsApi。TDD：17 新测先红（17 败实证
+  2026-12-16T22:50:42+0800 red.json 在案，phase red→green phase.py 凭证据手动翻转）
+  后绿，全量 164 测 0 败；gate L0-L5 exit 0。镜像登记免批（tree_change 类①）
+  function-tree M00.F05 F 行 + I01-I04 共 5 行（整体留开发中，GA 翻转留收官任务）。
 - feat(impl): **M04.F04 菜单管理 7 op 落地**（域切片批 Task 4，REQ-2026-046，大切片批
   spec `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
   ClientMenusApiServiceImpl（nextjs clients/[clientId]/menus oracle 语义镜像：平台域守卫
