@@ -221,7 +221,10 @@ class AdminTenantsWriteTest {
 
   // —— M00.F01.I05 删除租户（CT I33） ——
 
-  /** 首删精确 204（shared 契约 + nextjs oracle 全靶同值，CT I33 严格钉；200 = void op 模板缺陷档）、重复删 404（幂等契约）；删后 GET 404。 */
+  /**
+   * 首删精确 204（shared 契约 + nextjs oracle 全靶同值，CT I33 严格钉；200 = void op 模板缺陷档）、重复删 404（幂等契约）；删后 GET
+   * 404。
+   */
   @Test
   @Fn(["M00.F01.I05"])
   fun deleteTenantFirstSucceedsRepeatIs404() {
