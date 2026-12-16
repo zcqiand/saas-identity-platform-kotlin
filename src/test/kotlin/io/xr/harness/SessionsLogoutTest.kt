@@ -2,12 +2,11 @@ package io.xr.harness
 
 import io.ktor.client.request.post
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.isSuccess
 import io.ktor.server.testing.testApplication
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
 import org.junit.jupiter.api.AfterAll
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -42,7 +41,10 @@ class SessionsLogoutTest {
   @Test
   @Fn(["M01.F04.I06"])
   fun logoutIsNoOpSuccess() {
-    // Review Focus 3：只断言 2xx；确切码若非 204/序列化异常 → 停下报告（生成模板层，人裁）
+    // 确切码钉死 204（2026-12-16 原「只断言 2xx」档位收严）：shared tsp `op logout(): void`
+    // 派生 openapi 204 + nextjs oracle route.ts `status: 204` + rails/go/fastapi 同值 +
+    // CT auth.test.ts:107-108 statuses.size==1 全靶同值——本仓偏离任一档位都是 status 分叉。
+    // T7 brief「204→200」前提经查与五源真值相悖（nextjs 实测 204 非 200），不执行（报告 §4 挂人裁）。
     var status: HttpStatusCode? = null
     runBlocking {
       testApplication {
@@ -50,6 +52,6 @@ class SessionsLogoutTest {
         status = client.post("/api/v1/auth/logout").status
       }
     }
-    assertTrue(status?.isSuccess() == true, "logout 应 2xx，实际 $status")
+    assertEquals(HttpStatusCode.NoContent, status, "logout 应 204 NoContent，实际 $status")
   }
 }

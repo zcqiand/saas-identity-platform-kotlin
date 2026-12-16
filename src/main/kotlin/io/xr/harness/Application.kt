@@ -63,7 +63,9 @@ fun Application.harnessModule(cfg: AppConfig) {
   val jwt = JwtIssuer(cfg.jwtSigningKey, cfg.jwtIssuer, cfg.jwtAudience, cfg.jwtTtlSeconds)
 
   // ignoreUnknownKeys=true：契约外字段剥离（nextjs zod strip / fastapi pydantic ignore-extra 家族口径；
-  // 5.13-① 回归钉——PATCH body 只含已退役的 status 也必须 200 且状态不落任何层。缺省 Json.Default
+  // 5.13-① 回归钉——PATCH body 只含已退役的 status 也必须 200 且状态不落任何层；T7 追认第二驱动——
+  // CT M96.F02.I26/I27/I28 authorize/token/refresh body 携带契约外 tenantId（oauth.test.ts:31 形），
+  // 拒收 = 400 malformed → CT 三 describe 连锁红，OauthUnknownKeysTest 回归钉）。缺省 Json.Default
   // 未知键抛 SerializationException → 400，与四后端契约面漂移）
   install(ContentNegotiation) {
     json(

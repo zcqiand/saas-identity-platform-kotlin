@@ -55,8 +55,14 @@ fun Route.AuthApi() {
         
         
         val delegate = authApiDelegate ?: throw APINotImplementedException("API operation sessionsLogout has not been implemented yet.")
-        val result = delegate.sessionsLogout(call)
-        call.respond(result)
+        delegate.sessionsLogout(call)
+        // [generated-defect patch 2026-12-16 域切片批 T7（REQ-2026-046），评审待认]
+        // void op 生成模板 `call.respond(result)` 把 Unit 经 ContentNegotiation 串化成 "{}"
+        // → 200 OK，与 shared 契约 204（openapi.yaml /api/v1/auth/logout）及
+        // nextjs/rails/go/fastapi 全家族相悖（CT auth.test.ts:107-108 statuses.size==1
+        // 全靶同值，kotlin 200 = status 分叉）。regen 会覆写本补丁——须先修 ktor 生成器
+        // 模板（void → respond(HttpStatusCode.NoContent)）再重生成本仓（CHANGELOG 债务行在案）。
+        call.respond(HttpStatusCode.NoContent)
         
         
     }

@@ -12,6 +12,32 @@
 
 ## [Unreleased]
 
+- fix(impl): **语义修复双点——oauth 契约外字段剥离正式钉 + logout 200→204 家族收敛**
+  （域切片批 Task 7，REQ-2026-046，大切片批 spec
+  `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
+  ① oauth authorize/token/refresh body 契约外 `tenantId` 剥离（CT M96.F02.I26/I27/I28
+  四方比对，oauth.test.ts:31 OAUTH_BODY 形）：组合根 Json ignoreUnknownKeys=true 已随
+  Task 2 落地（66f5201），本任务补正式回归钉 **OauthUnknownKeysTest** 三测（authorize
+  200 {code,state} 且 code 行落库 scope/redirect/claim 租户照常；authorization_code 换对
+  全形状 + code 一次性消费；refresh rotate 撤旧签新 + scope 携带——tenant 语义恒取 JWT
+  claim 不取 body 额外字段）+ **形式 pre-flight 复核**（T1-T6 全挂载后全测试面 grep
+  「malformed request body」/未知键拒绝断言零命中，无测试依赖未知键拒收；枚举值面不受
+  该键影响——tokenUnsupportedGrantIs400 同配置绿；基线 175 测全绿 + 红目击实验双证）。
+  TDD 红目击：临回退 Json.Default 复跑三测全 400（2026-12-16 测试 XML 留档），复即绿。
+  ② logout 状态码家族收敛：**实测现行为 200（body "{}"）非 brief 所记 204**——生成模板
+  `call.respond(Unit)` 把 Unit 经 ContentNegotiation 串化（SessionsLogoutTest 收严断言
+  红目击 expected 204 实得 200 OK）——五源真值核（shared openapi.yaml 204 / nextjs
+  route.ts:17 `status: 204` / rails `head :no_content` / go `WriteHeader(204)` / fastapi
+  None→204；CT auth.test.ts:107-108 statuses.size==1 全靶同值断言）→ 修向 **204**，
+  非 brief 字面的 200（brief「per nextjs oracle 200」前提经查不成立；若家族整体翻 200
+  属 shared 契约面变更，人裁另批）。**生成区手改补丁一处（评审待认）**：AuthApi.kt
+  sessionsLogout 路由 `call.respond(result)` → `respond(HttpStatusCode.NoContent)`——
+  void op 生成模板 respond(Unit) 形状缺陷（T2/T4/T6 validate 族之外**新家族**），banner
+  注记在案，regen 会覆写，须修 ktor 生成器模板（void → respond(NoContent)）再重生。
+  **既有测试改钉一处（非迁就）**：SessionsLogoutTest 原「只断言 2xx」档位收严为精确
+  204（原注释自设「非 204 → 停下报告」闸门，本次按五源真值落钉）。全量 **178 测
+  0 败**；gate L0-L5 exit 0；镜像无新行不动树（M04.F03.I01/I02、M01.F04.I06 行已在且
+  GA，fn map would-be 行报 task-7-report.md §6）。
 - feat(impl): **M00.F01 admin tenants 写面 4 op + status 两态真值映射落地**（域切片批
   Task 6，REQ-2026-046，大切片批 spec
   `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
