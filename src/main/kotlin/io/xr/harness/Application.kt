@@ -32,11 +32,15 @@ import saas.identity.impl.LockedAccountError
 import saas.identity.impl.MeApiServiceImpl
 import saas.identity.impl.NotFoundError
 import saas.identity.impl.OauthApiServiceImpl
+import saas.identity.impl.TenantRoleMenusApiServiceImpl
+import saas.identity.impl.TenantRolesApiServiceImpl
 import saas.identity.impl.TokenPair
 import saas.identity.shared.api.AdminTenantsApi
 import saas.identity.shared.api.AuthApi
 import saas.identity.shared.api.MeApi
 import saas.identity.shared.api.OauthApi
+import saas.identity.shared.api.TenantRoleMenusApi
+import saas.identity.shared.api.TenantRolesApi
 import saas.identity.shared.infrastructure.AppDelegates
 import saas.identity.shared.infrastructure.BadParameterException
 import saas.identity.shared.infrastructure.delegates
@@ -57,6 +61,8 @@ fun Application.harnessModule(cfg: AppConfig) {
           adminTenantsApiDelegate = AdminTenantsApiServiceImpl(db, jwt),
           meApiDelegate = MeApiServiceImpl(db, jwt),
           oauthApiDelegate = OauthApiServiceImpl(db, jwt, TokenPair(db)),
+          tenantRolesApiDelegate = TenantRolesApiServiceImpl(db, jwt),
+          tenantRoleMenusApiDelegate = TenantRoleMenusApiServiceImpl(db, jwt),
       )
   )
   routing {
@@ -79,6 +85,8 @@ fun Application.harnessModule(cfg: AppConfig) {
     AdminTenantsApi()
     MeApi()
     OauthApi()
+    TenantRolesApi()
+    TenantRoleMenusApi()
   }
 }
 

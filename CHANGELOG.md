@@ -12,6 +12,21 @@
 
 ## [Unreleased]
 
+- feat(impl): **M00.F03 租户角色 5 op + M00.F04 角色菜单授权 3 op 落地**（域切片批
+  Task 1，REQ-2026-046，大切片批 spec
+  `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
+  TenantRolesApiServiceImpl（list 0 基分页 page=0/pageSize=20 显值回显、pageSize
+  clamp [1,100]、clientId 过滤照 nextjs oracle 不启用；create status=1/isPreset
+  缺省 false；patch role_name/description/status；delete 连带清 sys_role_menu +
+  tenant_member_role，重复删 404）+ TenantRoleMenusApiServiceImpl（GET 回显、
+  PUT 整批差量替换=单事务、未知 menuId 前置 400 不触达写路径、DELETE 幂等清空），
+  三钉纪律（每 op 首行 requireBearer / 只返回或抛 typed error / Exposed
+  suspendTransaction(db)）；Application.kt 挂 TenantRolesApi +
+  TenantRoleMenusApi。TDD：17 新测先红（404 未挂载实证）后绿，全量 89 测 0 败；
+  gate L0-L5 exit 0。镜像登记免批（tree_change 类①）function-tree M00.F03/F04
+  共 8 I 行（F04.I01 已废弃不镜像），GA 翻转留收官任务。fn map 行集为模型不可写
+  面——would-be 行（M00.F03/F04 全族 + 两 impl 文件/两测试文件/Application.kt）
+  已报人批（task-1-report.md §fn-map）。
 - refactor(contract 回放 2026-12-08 人裁①③批)：**invitations 退役 + oauth authorize
   scope 必填**，shared 0aa9bf7（Phase A）回放本仓——纯生成区回放（gen-shared.sh
   regen），手写 impl 零改动。
