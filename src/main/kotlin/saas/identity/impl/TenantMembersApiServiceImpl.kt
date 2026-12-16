@@ -343,8 +343,7 @@ class TenantMembersApiServiceImpl(private val db: R2dbcDatabase, private val jwt
     // 新建路径：sys_user.status=1（激活）+ tenant_member.status=1（active 立即可用，CT 契约面）
     const val CREATED_USER_STATUS: Short = 1
     const val CREATED_MEMBER_STATUS: Short = 1
-    // plain: 密码家族约定（Phase 5 argon2 前置口径，AuthApiServiceImpl 同款）
-    const val PLAIN_PASSWORD_PREFIX = "plain:"
+    // plain: 密码家族约定已单源至 Security.kt（T3 批去重：admin-clients 复用同口径）
   }
 }
 

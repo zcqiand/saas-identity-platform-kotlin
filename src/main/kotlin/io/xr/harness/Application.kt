@@ -23,9 +23,12 @@ import io.ktor.server.routing.routing
 import java.net.URI
 import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
+import saas.identity.impl.AdminClientsApiServiceImpl
 import saas.identity.impl.AdminTenantsApiServiceImpl
 import saas.identity.impl.AuthApiServiceImpl
 import saas.identity.impl.BadRequestError
+import saas.identity.impl.ClientsApiServiceImpl
+import saas.identity.impl.ConflictError
 import saas.identity.impl.ForbiddenError
 import saas.identity.impl.InvalidCredentialsError
 import saas.identity.impl.JwtIssuer
@@ -37,8 +40,10 @@ import saas.identity.impl.TenantMembersApiServiceImpl
 import saas.identity.impl.TenantRoleMenusApiServiceImpl
 import saas.identity.impl.TenantRolesApiServiceImpl
 import saas.identity.impl.TokenPair
+import saas.identity.shared.api.AdminClientsApi
 import saas.identity.shared.api.AdminTenantsApi
 import saas.identity.shared.api.AuthApi
+import saas.identity.shared.api.ClientsApi
 import saas.identity.shared.api.MeApi
 import saas.identity.shared.api.OauthApi
 import saas.identity.shared.api.TenantMembersApi
@@ -70,6 +75,8 @@ fun Application.harnessModule(cfg: AppConfig) {
   installErrorMapping()
   delegates(
       AppDelegates(
+          adminClientsApiDelegate = AdminClientsApiServiceImpl(db, jwt),
+          clientsApiDelegate = ClientsApiServiceImpl(db),
           authApiDelegate = AuthApiServiceImpl(db, jwt),
           adminTenantsApiDelegate = AdminTenantsApiServiceImpl(db, jwt),
           meApiDelegate = MeApiServiceImpl(db, jwt),
@@ -96,6 +103,8 @@ fun Application.harnessModule(cfg: AppConfig) {
     // build.gradle 依赖与本注释、api-docs/index.html 两处引用。
     staticResources("/swagger-ui", "META-INF/resources/webjars/swagger-ui-dist")
     AuthApi()
+    AdminClientsApi()
+    ClientsApi()
     AdminTenantsApi()
     MeApi()
     OauthApi()
@@ -158,6 +167,13 @@ private fun Application.installErrorMapping() {
       call.respond(
           HttpStatusCode.BadRequest,
           ErrorResponse(code = "BAD_REQUEST", message = cause.message ?: "bad request"),
+      )
+    }
+    // 409 唯一约束冲突（admin-clients dup clientId，PG 23505 oracle 镜像）
+    exception<ConflictError> { call, cause ->
+      call.respond(
+          HttpStatusCode.Conflict,
+          ErrorResponse(code = "CONFLICT", message = cause.message ?: "conflict"),
       )
     }
     // 生成区 validate()（delegatePattern 附带）对契约约束违反抛 BadParameterException——

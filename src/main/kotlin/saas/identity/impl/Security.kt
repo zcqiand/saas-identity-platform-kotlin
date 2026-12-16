@@ -43,6 +43,12 @@ internal const val ROLE_NOT_FOUND = "role not found"
 /** tenant 成员面 404 语义共享文案（members impl 单源；fastapi「member not found: {id}」前缀同源）。 */
 internal const val MEMBER_NOT_FOUND = "member not found"
 
+/** 应用面 404 语义共享文案（admin-clients impl 单源；nextjs oracle "App not found" 同源）。 */
+internal const val CLIENT_NOT_FOUND = "App not found"
+
+/** plain: 密码家族约定（Phase 5 argon2 前置口径，AuthApi/TenantMembers/AdminClients 三 impl 单源）。 */
+internal const val PLAIN_PASSWORD_PREFIX = "plain:"
+
 /** fastapi oauth_impl._redirect_allowed 镜像：csv 白名单精确相等，或前缀 + '?' 边界（RFC 6749 §3.1.2，子路径不算）。 */
 internal fun redirectAllowed(whitelistCsv: String, requested: String): Boolean =
     whitelistCsv.split(",").any { entry ->

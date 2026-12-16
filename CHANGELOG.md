@@ -12,6 +12,33 @@
 
 ## [Unreleased]
 
+- feat(impl): **M04.F01 应用维护 5 op + M04.F01.I06 公共 client 元数据 + M04.F02.I01
+  启用/停用落地**（域切片批 Task 3，REQ-2026-046，大切片批 spec
+  `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
+  AdminClientsApiServiceImpl（nextjs admin-clients oracle 语义镜像：平台域守卫
+  requireBearer 首行——verifyPathTenant(null) 镜像 JWT 在场即放行，**不挂
+  requirePathTenant**（T1 tenant-scoped 模式不适用平台面）；寻址契约 path
+  {clientId} = oauth_client.client_id 字符串列（9/7 SSOT pivot）；list 0 基分页
+  page=0/pageSize=20 显值回显、pageSize clamp [1,100]、排序 createdAt DESC
+  （oracle 原样无次键）；create 缺省 atv 3600/rtv 86400/autoApprove false/status=1
+  + secret plain: 前缀 + dup clientId 409（PG 23505 镜像，Errors.kt 新增
+  ConflictError + Application.kt StatusPages 409 CONFLICT 信封）；patch 只动显式
+  字段（全 null 短路回读现行行不触 DB 不刷 updatedAt——oracle 同分支镜像）+
+  updatedAt 必刷；status 端点 smallint 数字透传往返；delete 幂等（重复删 404）+
+  级联清五依赖（sys_menu/oauth_code/oauth_access_token/oauth_refresh_token/
+  tenant_application——shared FK ON DELETE CASCADE 拓扑镜像，Exposed 无 FK 声明
+  故手工清））+ ClientsApiServiceImpl（**无守卫公开端点**（Review Focus 3）：只回
+  active 行 status=1 过滤、只露 {clientId,clientName,status} 三键，无 Bearer 200
+  形状断言钉死）。Security.kt 补 CLIENT_NOT_FOUND 单源 + PLAIN_PASSWORD_PREFIX
+  上收单源（TenantMembers impl 同批去重）；Application.kt 挂 AdminClientsApi +
+  ClientsApi。TDD：16 新测先红（16 败实证 2026-12-16T21:38:43+0800 red.json 在
+  案）后绿，全量 128 测 0 败；gate L0-L5 exit 0。镜像登记免批（tree_change 类①）
+  function-tree M04.F01（I01-I06）+ M04.F02.I01 共 7 I 行 + 2 F 行，GA 翻转留收官
+  任务。**偏差记录**：nextjs oracle GET/PATCH detail 响应 status 转字符串
+  "active"/"disabled"（statusFromSmallint）——契约模型 OAuthClient.status 是
+  int32，ktor 契约为准透传 smallint 数字（CT I45/I49 断言面为数字，比对面
+  drop ["code","message",...] 骨架比对不受影响），不镜像 oracle 字符串化 quirk。
+  fn map would-be 行报 task-3-report.md §6。
 - feat(impl): **M00.F02 租户成员 6 op + M01.F02 角色成员 1 op 落地**（域切片批
   Task 2，REQ-2026-046，大切片批 spec
   `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
