@@ -26,7 +26,14 @@ data class UpdateSysUserRequest(
 )
 {
         fun validate() {
-            if (!"^[a-zA-Z0-9_!#$%&'*+/=?`{|}~^.-]+@[a-zA-Z0-9.-]+$".toRegex().matches(email.toString())) {
+        // —— 生成区手改补丁（域切片批 Task 2，2026-12-16，评审待认）——
+        // kotlin-server 生成模板对 optional email 的校验未判空：email.toString() 在 null 时
+        // 得 "null" 恒不过 regex，PATCH 不带 email 的合法请求（5.13-① body 只含 status /
+        // I70 body 只含 mobile）全被误拒 400。契约语义（email 可选，pattern 仅在有值时适用）
+        // 与四后端实现一致（fastapi pydantic / springboot @Valid / aspnetcore DataAnnotations /
+        // nextjs zod 均 null 跳过）。**生成器模板修复挂账**：regen 会覆写本补丁，须先修
+        // shared 生成管线（optional+email 组合判空）再重生成本仓。
+            if (email != null && !"^[a-zA-Z0-9_!#$%&'*+/=?`{|}~^.-]+@[a-zA-Z0-9.-]+$".toRegex().matches(email)) {
         throw BadParameterException(
             message = "Property email should be a valid email",
             parameterName = "email",
@@ -34,8 +41,7 @@ data class UpdateSysUserRequest(
             actualValue = email
         )
     }
-    
-            
+
         }
 }
 

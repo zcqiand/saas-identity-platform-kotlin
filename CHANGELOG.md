@@ -12,6 +12,30 @@
 
 ## [Unreleased]
 
+- feat(impl): **M00.F02 租户成员 6 op + M01.F02 角色成员 1 op 落地**（域切片批
+  Task 2，REQ-2026-046，大切片批 spec
+  `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
+  TenantMembersApiServiceImpl（fastapi members_impl 镜像 = springboot
+  TenantMembersController 语义：list 0 基分页 page=0/pageSize=20 显值回显、
+  pageSize clamp [1,100]、status DB 级过滤照 total 计数、排序
+  member.createdAt DESC + id ASC、userless member 静默滤掉；create email 缺失/空
+  400 + password 无密 400（复用语义未实装，CT relink 比对面不含 ktor）+ dup
+  预检 400 + sys_user/tenant_member 双行 plain: 前缀 status=1；update 只动
+  email/mobile；status 双写 member+user；PUT roles 整批替换 + 外来/坏 roleId
+  静默忽略（只认本租户 sys_role）；delete 只断 membership（sys_user 保留、
+  绑定连带清、重复删 404 幂等）），7 op 全部 requireBearer 后 requirePathTenant
+  （T1 fix round 1 统一模式）；Security.kt 补 memberStatusToDb 逆映射 +
+  MEMBER_NOT_FOUND 单源；Application.kt 挂 TenantMembersApi + Json
+  ignoreUnknownKeys=true（契约外字段剥离，5.13-① 第一层）。TDD：20 新测先红
+  （17 败实证，red.json 在案）后绿，全量 111 测 0 败；gate L0-L5 exit 0。
+  镜像登记免批（tree_change 类①）function-tree M00.F02（I01-I05/I08，I06/I07
+  已废弃不镜像）+ M01.F02.I01 共 7 I 行，GA 翻转留收官任务。**两枚指纹挂账
+  评审待认**：①生成区手改补丁 UpdateSysUserRequest.validate() email 正则
+  null 守卫（optional+email 组合生成器缺陷，全 PATCH 无 email 400 假红根因；
+  regen 会覆写，须修 shared 生成管线再重生）；② Json ignoreUnknownKeys=true
+  是 Application.kt 全局面配置（缺省抛 SerializationException→400，与四后端
+  zod strip/pydantic ignore-extra 契约面漂移）。fn map would-be 行报
+  task-2-report.md §6。
 - feat(impl): **M00.F03 租户角色 5 op + M00.F04 角色菜单授权 3 op 落地**（域切片批
   Task 1，REQ-2026-046，大切片批 spec
   `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——

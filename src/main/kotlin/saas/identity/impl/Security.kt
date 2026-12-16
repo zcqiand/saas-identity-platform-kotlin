@@ -40,6 +40,9 @@ fun requirePathTenant(claims: Claims, tenantId: String) {
 /** tenant-scoped 面 404 语义共享文案（role/role-menu 两 impl 单源，fix round 1 去重）。 */
 internal const val ROLE_NOT_FOUND = "role not found"
 
+/** tenant 成员面 404 语义共享文案（members impl 单源；fastapi「member not found: {id}」前缀同源）。 */
+internal const val MEMBER_NOT_FOUND = "member not found"
+
 /** fastapi oauth_impl._redirect_allowed 镜像：csv 白名单精确相等，或前缀 + '?' 边界（RFC 6749 §3.1.2，子路径不算）。 */
 internal fun redirectAllowed(whitelistCsv: String, requested: String): Boolean =
     whitelistCsv.split(",").any { entry ->
@@ -60,4 +63,13 @@ internal fun memberStatusFromDb(value: Short): TenantMemberStatus =
       2.toShort() -> TenantMemberStatus.invited
       3.toShort() -> TenantMemberStatus.suspended
       else -> TenantMemberStatus.disabled
+    }
+
+/** memberStatusFromDb 逆映射（seed 约定 ADR-0032 同值表，单源防漂移）：disabled=0。 */
+internal fun memberStatusToDb(status: TenantMemberStatus): Short =
+    when (status) {
+      TenantMemberStatus.active -> 1.toShort()
+      TenantMemberStatus.invited -> 2.toShort()
+      TenantMemberStatus.suspended -> 3.toShort()
+      TenantMemberStatus.disabled -> 0.toShort()
     }

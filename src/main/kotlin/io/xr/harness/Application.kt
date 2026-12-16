@@ -21,6 +21,7 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import java.net.URI
+import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
 import saas.identity.impl.AdminTenantsApiServiceImpl
 import saas.identity.impl.AuthApiServiceImpl
@@ -32,6 +33,7 @@ import saas.identity.impl.LockedAccountError
 import saas.identity.impl.MeApiServiceImpl
 import saas.identity.impl.NotFoundError
 import saas.identity.impl.OauthApiServiceImpl
+import saas.identity.impl.TenantMembersApiServiceImpl
 import saas.identity.impl.TenantRoleMenusApiServiceImpl
 import saas.identity.impl.TenantRolesApiServiceImpl
 import saas.identity.impl.TokenPair
@@ -39,6 +41,7 @@ import saas.identity.shared.api.AdminTenantsApi
 import saas.identity.shared.api.AuthApi
 import saas.identity.shared.api.MeApi
 import saas.identity.shared.api.OauthApi
+import saas.identity.shared.api.TenantMembersApi
 import saas.identity.shared.api.TenantRoleMenusApi
 import saas.identity.shared.api.TenantRolesApi
 import saas.identity.shared.infrastructure.AppDelegates
@@ -50,7 +53,17 @@ fun Application.harnessModule(cfg: AppConfig) {
   val db = R2dbcDatabase.connect(cfg.databaseUrl.toR2dbcUrl())
   val jwt = JwtIssuer(cfg.jwtSigningKey, cfg.jwtIssuer, cfg.jwtAudience, cfg.jwtTtlSeconds)
 
-  install(ContentNegotiation) { json() }
+  // ignoreUnknownKeys=true：契约外字段剥离（nextjs zod strip / fastapi pydantic ignore-extra 家族口径；
+  // 5.13-① 回归钉——PATCH body 只含已退役的 status 也必须 200 且状态不落任何层。缺省 Json.Default
+  // 未知键抛 SerializationException → 400，与四后端契约面漂移）
+  install(ContentNegotiation) {
+    json(
+        Json {
+          encodeDefaults = false
+          ignoreUnknownKeys = true
+        }
+    )
+  }
   // 生成区 AuthApi 用 typed routing（post<Paths.…>），必须装 Resources 插件
   install(Resources)
   installCors(cfg)
@@ -63,6 +76,7 @@ fun Application.harnessModule(cfg: AppConfig) {
           oauthApiDelegate = OauthApiServiceImpl(db, jwt, TokenPair(db)),
           tenantRolesApiDelegate = TenantRolesApiServiceImpl(db, jwt),
           tenantRoleMenusApiDelegate = TenantRoleMenusApiServiceImpl(db, jwt),
+          tenantMembersApiDelegate = TenantMembersApiServiceImpl(db, jwt),
       )
   )
   routing {
@@ -87,6 +101,7 @@ fun Application.harnessModule(cfg: AppConfig) {
     OauthApi()
     TenantRolesApi()
     TenantRoleMenusApi()
+    TenantMembersApi()
   }
 }
 
