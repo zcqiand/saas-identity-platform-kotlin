@@ -33,6 +33,10 @@
   CORS + CONTRACT_CLEANUP_PG_URL）、无 DJANGO_* 键、本仓 `./gradlew --no-daemon run`
   探活 grep `'"ok":true'`（ktor 形状）、nextjs sibling 先 install 再 migrate、CT 步
   CONTRACT_TARGETS=nextjs,kotlin、deploy.needs 双闸）。
+  **first-flight 收官**：run **49848584872**（commit 9c77f72，2026-12-17）—
+  **test + contract-baseline 双绿**（contract-baseline 2m50s、deploy skipped=tag-only
+  正确形态；CT 面全量 `CONTRACT_TARGETS=nextjs,kotlin` 0 failed）。三仓批
+  （saas-django / lab-kotlin / saas-kotlin）contract-baseline 接线至此全在架。
 - fix(impl): **语义修复双点——oauth 契约外字段剥离正式钉 + logout 200→204 家族收敛**
   （域切片批 Task 7，REQ-2026-046，大切片批 spec
   `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）——
