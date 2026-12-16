@@ -96,6 +96,17 @@ class TenantRoleMenusApiTest {
   private fun menuIdsOf(body: String): List<String> =
       obj(body)["menuIds"]!!.jsonArray.map { it.jsonPrimitive.content }
 
+  // —— tenant 归属守卫（nextjs verifyPathTenant 镜像，fix round 1 人裁）——
+
+  /** alice token（tenant_id=TENANT1）打 TENANT2 路径 → 401；同租户路径守卫不误伤（200）。 */
+  @Test
+  @Fn(["M00.F04.I02"])
+  fun tenantGuardBlocksForeignTenantMenuPath() {
+    val foreign = call("GET", "/api/v1/tenants/${ScratchDb.TENANT2}/roles/${ScratchDb.ROLE1}/menus")
+    assertEquals(HttpStatusCode.Unauthorized, foreign.status)
+    assertEquals(HttpStatusCode.OK, call("GET", menusPath(ScratchDb.ROLE1)).status)
+  }
+
   // —— M00.F04.I02 角色已授权菜单查询 ——
 
   @Test

@@ -25,7 +25,8 @@ import saas.identity.shared.models.SetSysRoleMenusRequest
 /**
  * M00.F04 角色菜单授权 3 op（nextjs roles/[roleId]/menus route 全镜像，域切片批 Task 1 REQ-2026-046）。语义锚点：GET/PUT
  * 前置角色存在性 404；PUT 整批替换=单事务差量写 （未知 menuId 前置 400，不触达写路径——2026-12-08 人裁② nextjs MENU_NOT_FOUND 同语义）；
- * DELETE 无条件清空（重复清空不 5xx）。
+ * DELETE 无条件清空（重复清空不 5xx）。 tenant 归属守卫：每 op requireBearer 后 requirePathTenant（nextjs
+ * verifyPathTenant 镜像，fix round 1 人裁）。
  */
 class TenantRoleMenusApiServiceImpl(private val db: R2dbcDatabase, private val jwt: JwtIssuer) :
     TenantRoleMenusApiDelegate {
@@ -36,7 +37,8 @@ class TenantRoleMenusApiServiceImpl(private val db: R2dbcDatabase, private val j
       clientId: String?,
       call: RoutingCall,
   ): RoleMenuGrant {
-    requireBearer(call, jwt)
+    val claims = requireBearer(call, jwt)
+    requirePathTenant(claims, tenantId)
     val rid = requireRoleRow(tenantId, roleId)
     return suspendTransaction(db) { loadGrant(rid) }
   }
@@ -48,7 +50,8 @@ class TenantRoleMenusApiServiceImpl(private val db: R2dbcDatabase, private val j
       clientId: String?,
       call: RoutingCall,
   ): RoleMenuGrant {
-    requireBearer(call, jwt)
+    val claims = requireBearer(call, jwt)
+    requirePathTenant(claims, tenantId)
     val rid = requireRoleRow(tenantId, roleId)
     val wanted =
         setSysRoleMenusRequest.menuIds.map { raw ->
@@ -106,7 +109,8 @@ class TenantRoleMenusApiServiceImpl(private val db: R2dbcDatabase, private val j
       clientId: String?,
       call: RoutingCall,
   ) {
-    requireBearer(call, jwt)
+    val claims = requireBearer(call, jwt)
+    requirePathTenant(claims, tenantId)
     val rid = uuidOrNull(roleId) ?: return
     suspendTransaction(db) { SysRoleMenuTable.deleteWhere { SysRoleMenuTable.roleId eq rid } }
   }
@@ -145,8 +149,4 @@ class TenantRoleMenusApiServiceImpl(private val db: R2dbcDatabase, private val j
 
   private fun requireTenantId(tenantId: String): Uuid =
       uuidOrNull(tenantId) ?: throw NotFoundError(ROLE_NOT_FOUND)
-
-  companion object {
-    const val ROLE_NOT_FOUND = "role not found"
-  }
 }

@@ -290,6 +290,21 @@ class TenantRolesApiTest {
     assertEquals(HttpStatusCode.NotFound, call("GET", rolePath(ScratchDb.ROLE1)).status)
   }
 
+  // —— tenant 归属守卫（nextjs verifyPathTenant 镜像，fix round 1 人裁）——
+
+  /** alice token（tenant_id=TENANT1）打 TENANT2 路径 → 401；同租户路径守卫不误伤（200）。 */
+  @Test
+  @Fn(["M00.F03.I01"])
+  fun tenantGuardBlocksForeignTenantPath() {
+    val foreign = call("GET", "/api/v1/tenants/${ScratchDb.TENANT2}/roles")
+    assertEquals(HttpStatusCode.Unauthorized, foreign.status)
+    assertTrue(
+        obj(foreign.body).containsKey("message"),
+        "401 应带 message（family 401 envelope 形状）",
+    )
+    assertEquals(HttpStatusCode.OK, call("GET", rolesBase()).status)
+  }
+
   private fun roleMenuCount(): Long = runBlocking {
     suspendTransaction(db) { SysRoleMenuTable.selectAll().count() }
   }

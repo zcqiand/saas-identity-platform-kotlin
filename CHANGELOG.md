@@ -26,7 +26,15 @@
   gate L0-L5 exit 0。镜像登记免批（tree_change 类①）function-tree M00.F03/F04
   共 8 I 行（F04.I01 已废弃不镜像），GA 翻转留收官任务。fn map 行集为模型不可写
   面——would-be 行（M00.F03/F04 全族 + 两 impl 文件/两测试文件/Application.kt）
-  已报人批（task-1-report.md §fn-map）。
+  已报人批（task-1-report.md §fn-map）。**Fix round 1（评审人裁）**：补 tenant
+  归属守卫——8 op 全部 requireBearer 后 requirePathTenant（Security.kt 新增，
+  nextjs verifyPathTenant 镜像：token tenant_id ≠ 路径 tenantId 或 claim 缺失 →
+  401；坏路径 UUID ktor 404 vs nextjs 401 边缘分折注释在案不追平）；此前
+  AdminTenants 先例不适用（该面 nextjs 亦平台域 bearer-only，roles/menus 非同一
+  形态）；裁定为后续 tenant-scoped 面（T2 members / T5 applications）统一模式。
+  同批 ROLE_NOT_FOUND 去重单源至 Security.kt。TDD：2 守卫测先红（401 期望
+  得 200/404，red.json 20:27:53Z 在案）后绿，全量 91 测 0 败；gate L0-L5
+  exit 0。
 - refactor(contract 回放 2026-12-08 人裁①③批)：**invitations 退役 + oauth authorize
   scope 必填**，shared 0aa9bf7（Phase A）回放本仓——纯生成区回放（gen-shared.sh
   regen），手写 impl 零改动。

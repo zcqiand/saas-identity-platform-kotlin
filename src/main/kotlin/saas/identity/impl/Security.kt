@@ -23,6 +23,23 @@ fun requireBearer(call: RoutingCall, jwt: JwtIssuer): Claims {
 /** fastapi uuid_or_none 镜像：坏 UUID 归 null（不抛），调用方按 op 语义转 400/401/空。 */
 fun uuidOrNull(value: Any?): Uuid? = runCatching { Uuid.parse(value.toString()) }.getOrNull()
 
+/**
+ * tenant 归属守卫（nextjs verifyPathTenant 镜像，fix round 1 人裁；springboot/aspnetcore TenantGuard 同语义）：路径
+ * tenantId 与 JWT tenant_id claim 比对，缺失或不一致 → InvalidCredentialsError（401）。所有 tenant-scoped 面（roles
+ * / role-menus / T2 members / T5 applications）第一行 requireBearer 后必调。 边缘分折不追平：坏路径 UUID 时 ktor 路由不匹配
+ * 404，nextjs 是 401——生成区路径解析语义差异。
+ */
+fun requirePathTenant(claims: Claims, tenantId: String) {
+  val tokenTenantId = claims.get("tenant_id", String::class.java)
+  if (tokenTenantId == null) throw InvalidCredentialsError("JWT missing tenant_id claim")
+  if (tokenTenantId != tenantId) {
+    throw InvalidCredentialsError("tenant_id mismatch: path=$tenantId token=$tokenTenantId")
+  }
+}
+
+/** tenant-scoped 面 404 语义共享文案（role/role-menu 两 impl 单源，fix round 1 去重）。 */
+internal const val ROLE_NOT_FOUND = "role not found"
+
 /** fastapi oauth_impl._redirect_allowed 镜像：csv 白名单精确相等，或前缀 + '?' 边界（RFC 6749 §3.1.2，子路径不算）。 */
 internal fun redirectAllowed(whitelistCsv: String, requested: String): Boolean =
     whitelistCsv.split(",").any { entry ->

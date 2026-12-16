@@ -26,7 +26,8 @@ import saas.identity.shared.models.UpdateSysRoleRequest
 /**
  * M00.F03 租户角色 5 op（nextjs tenants/roles route 全镜像，域切片批 Task 1 REQ-2026-046）。 语义锚点：分页 0 基 default
  * page=0/pageSize=20（显式值回显，pageSize clamp [1,100]）、 读路径按 tenantId 收口（clientId 过滤照 nextjs 不启用）、创建
- * status=1/isPreset=false、 删除连带清成员角色绑定与角色菜单授权（shared I05 语义）、重复删 404。
+ * status=1/isPreset=false、 删除连带清成员角色绑定与角色菜单授权（shared I05 语义）、重复删 404。 tenant 归属守卫：每 op
+ * requireBearer 后 requirePathTenant（nextjs verifyPathTenant 镜像，fix round 1 人裁）。
  */
 class TenantRolesApiServiceImpl(private val db: R2dbcDatabase, private val jwt: JwtIssuer) :
     TenantRolesApiDelegate {
@@ -38,7 +39,8 @@ class TenantRolesApiServiceImpl(private val db: R2dbcDatabase, private val jwt: 
       pageSize: Int?,
       call: RoutingCall,
   ): TenantRolesListSysRoles200Response {
-    requireBearer(call, jwt)
+    val claims = requireBearer(call, jwt)
+    requirePathTenant(claims, tenantId)
     val tid = uuidOrNull(tenantId) ?: throw NotFoundError(ROLE_NOT_FOUND)
     val p = (page ?: DEFAULT_PAGE).coerceAtLeast(0)
     val ps = (pageSize ?: DEFAULT_PAGE_SIZE).coerceIn(MIN_PAGE_SIZE, MAX_PAGE_SIZE)
@@ -66,7 +68,8 @@ class TenantRolesApiServiceImpl(private val db: R2dbcDatabase, private val jwt: 
       roleId: String,
       call: RoutingCall,
   ): SysRole {
-    requireBearer(call, jwt)
+    val claims = requireBearer(call, jwt)
+    requirePathTenant(claims, tenantId)
     return suspendTransaction(db) {
           findRoleRow(tenantId, roleId) ?: throw NotFoundError(ROLE_NOT_FOUND)
         }
@@ -78,7 +81,8 @@ class TenantRolesApiServiceImpl(private val db: R2dbcDatabase, private val jwt: 
       createSysRoleRequest: CreateSysRoleRequest,
       call: RoutingCall,
   ): SysRole {
-    requireBearer(call, jwt)
+    val claims = requireBearer(call, jwt)
+    requirePathTenant(claims, tenantId)
     val tid = uuidOrNull(tenantId) ?: throw NotFoundError(ROLE_NOT_FOUND)
     val now = OffsetDateTime.now()
     val newId = Uuid.random()
@@ -109,7 +113,8 @@ class TenantRolesApiServiceImpl(private val db: R2dbcDatabase, private val jwt: 
       updateSysRoleRequest: UpdateSysRoleRequest,
       call: RoutingCall,
   ): SysRole {
-    requireBearer(call, jwt)
+    val claims = requireBearer(call, jwt)
+    requirePathTenant(claims, tenantId)
     val tid = uuidOrNull(tenantId) ?: throw NotFoundError(ROLE_NOT_FOUND)
     val rid = uuidOrNull(roleId) ?: throw NotFoundError(ROLE_NOT_FOUND)
     return suspendTransaction(db) {
@@ -134,7 +139,8 @@ class TenantRolesApiServiceImpl(private val db: R2dbcDatabase, private val jwt: 
       roleId: String,
       call: RoutingCall,
   ) {
-    requireBearer(call, jwt)
+    val claims = requireBearer(call, jwt)
+    requirePathTenant(claims, tenantId)
     val tid = uuidOrNull(tenantId) ?: throw NotFoundError(ROLE_NOT_FOUND)
     val rid = uuidOrNull(roleId) ?: throw NotFoundError(ROLE_NOT_FOUND)
     suspendTransaction(db) {
@@ -176,7 +182,6 @@ class TenantRolesApiServiceImpl(private val db: R2dbcDatabase, private val jwt: 
       )
 
   companion object {
-    const val ROLE_NOT_FOUND = "role not found"
     const val DEFAULT_PAGE = 0
     const val DEFAULT_PAGE_SIZE = 20
     const val MIN_PAGE_SIZE = 1
