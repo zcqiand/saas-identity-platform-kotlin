@@ -175,8 +175,18 @@
 
 ### M04.F04 菜单管理
 
+> op 落表：`sys_menu` + `sys_role_menu`（panorama §2.1；寻址契约 path {clientId} 接受 UUID 或 app code——nextjs client-resolver resolveClientRow 镜像，sys_menu 查询一律用 client_id 列值）。
+> 域切片批 Task 4（REQ-2026-046，大切片批 spec `docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md`）：7 op 镜像自 shared BASE（平台域 bearer-only——nextjs verifyPathTenant(null) 镜像，不挂 requirePathTenant）。
+
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
+| M04.F04.I01 | 菜单列表 | 接口 | 前端+后端 | 查看应用下全部菜单（含层级结构；`client-menus.tsp:8`） | 开发中 |
+| M04.F04.I02 | 创建菜单 | 接口 | 前端+后端 | 新建菜单项（含父子关系/icon/path/权限码；`client-menus.tsp:12`） | 开发中 |
+| M04.F04.I03 | 菜单详情 | 接口 | 前端+后端 | 查看菜单完整字段（`client-menus.tsp:16`） | 开发中 |
+| M04.F04.I04 | 更新菜单 | 接口 | 前端+后端 | 修改菜单名称/path/icon/权限码（不动父子结构；`client-menus.tsp:21`） | 开发中 |
+| M04.F04.I05 | 删除菜单 | 接口 | 前端+后端 | 删除菜单并级联清理子菜单与角色菜单授权（`client-menus.tsp:30`） | 开发中 |
+| M04.F04.I06 | 同级排序 | 接口 | 前端+后端 | 调整同级菜单的排序顺序（`client-menus.tsp:35`） | 开发中 |
+| M04.F04.I07 | 切换父级 | 接口 | 前端+后端 | 把菜单移动到另一父级下（`client-menus.tsp:44`） | 开发中 |
 | M04.F04.I08 | 当前用户有效菜单 | 查询 | 前端+后端 | 渲染当前用户在指定应用/租户下有权访问的菜单树（详见 me-menus.md；`me.tsp:26`） | 已上线 |
 
 ---
